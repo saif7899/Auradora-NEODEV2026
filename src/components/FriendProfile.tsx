@@ -53,13 +53,13 @@ export default function FriendProfile({ friend, match, onBack, onSwipe, onArtist
       </section>
 
       {track && (
-        <section className="flex items-center gap-3 rounded-2xl bg-panel p-3">
+        <section className="flex flex-wrap items-center justify-end gap-3 rounded-2xl bg-panel p-3">
           <img src={track.artworkUrl} alt="" className="h-14 w-14 rounded-lg object-cover" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-40">
             <div className="truncate text-sm font-medium">{track.title}</div>
             <div className="truncate text-xs text-fg/70">{getArtist(track.artistId).name} · playing now</div>
           </div>
-          <button onClick={onSwipe} className="bg-brand shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-fg">Swipe their music</button>
+          <button onClick={onSwipe} className="bg-brand w-full rounded-full px-3 py-1.5 text-sm font-medium text-onaccent">Swipe their music</button>
         </section>
       )}
     </div>

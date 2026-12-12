@@ -1,9 +1,9 @@
 import { useDrag } from '@use-gesture/react'
-import { animate, motion, useMotionValue, useTransform } from 'framer-motion'
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion'
 import { Music } from 'lucide-react'
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { getArtist } from '../api'
-import { listenersNow } from '../store/wallet'
+import { playsNow } from '../store/wallet'
 import type { Reaction, Track } from '../types'
 
 export interface CardHandle { fling: (kind: 'like' | 'dislike') => void }
@@ -19,6 +19,7 @@ interface Props {
 const LONG_PRESS_MS = 500
 
 export default function SwipeCard({ handle, track, onReact, onTap, onUp }: Props) {
+  const reduced = useReducedMotion()
   const x = useMotionValue(0)
   const y = useMotionValue(0)
   const rotate = useTransform(x, [-300, 300], [-15, 15])
@@ -74,26 +75,38 @@ export default function SwipeCard({ handle, track, onReact, onTap, onUp }: Props
       onPointerUpCapture={release}
       onPointerCancelCapture={release}
       onContextMenu={(e) => e.preventDefault()} className="absolute inset-0 cursor-grab touch-none select-none">
-      <motion.div style={{ x, y, rotate }} className="relative h-full overflow-hidden rounded-3xl bg-panel shadow-lg">
-        {art !== 'ready' && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Music size={64} className={`text-fg/20 ${art === 'loading' ? 'animate-pulse' : ''}`} />
-          </div>
-        )}
-        {art !== 'failed' && (
-          <img src={track.artworkUrl} alt="" draggable={false} onLoad={() => setArt('ready')} onError={() => setArt('failed')} className="relative h-full w-full object-cover" />
-        )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent p-5 pt-16 text-white">
-          <div className="line-clamp-2 text-2xl font-bold">{track.title}</div>
-          <div className="text-[#fff]/80">{artist.name}</div>
-          <div className="mt-2 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full bg-[#fff]/20 px-2 py-1">{track.genre}</span>
-            <span className="rounded-full bg-[#fff]/20 px-2 py-1">{track.mood}</span>
-            <span className="rounded-full bg-[#fff]/20 px-2 py-1">{listenersNow(track.artistId).toLocaleString()} listeners</span>
+      <motion.div
+        style={{ x, y, rotate }}
+        initial={reduced ? false : { scale: 0.96 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-panel shadow-lg"
+      >
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          {art !== 'ready' && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Music size={64} className={`text-fg/20 ${art === 'loading' ? 'animate-pulse' : ''}`} />
+            </div>
+          )}
+          {art !== 'failed' && (
+            <>
+              {/* A blurred copy fills whatever the square cover leaves over. */}
+              <div aria-hidden="true" className="absolute inset-0 scale-125 bg-cover bg-center opacity-60 blur-2xl" style={{ backgroundImage: `url(${track.artworkUrl})` }} />
+              <img src={track.artworkUrl} alt="" draggable={false} onLoad={() => setArt('ready')} onError={() => setArt('failed')} className="absolute inset-0 h-full w-full object-contain" />
+            </>
+          )}
+        </div>
+        <div className="shrink-0 px-4 py-3">
+          <div className="line-clamp-2 text-xl font-bold leading-tight">{track.title}</div>
+          <div className="truncate text-sm text-fg/70">{artist.name}</div>
+          <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+            <span className="rounded-full bg-fg/10 px-2 py-1">{track.genre}</span>
+            {track.mood && <span className="rounded-full bg-fg/10 px-2 py-1">{track.mood}</span>}
+            <span className="rounded-full bg-fg/10 px-2 py-1">{playsNow(track.artistId).toLocaleString()} plays a month</span>
           </div>
         </div>
-        <motion.div style={{ opacity: likeOpacity }} className="absolute left-5 top-5 rounded-lg border-4 border-accent px-3 text-2xl font-black text-accent">LIKE</motion.div>
-        <motion.div style={{ opacity: nopeOpacity }} className="absolute right-5 top-5 rounded-lg border-4 border-rose-500 px-3 text-2xl font-black text-rose-500">NOPE</motion.div>
+        <motion.div style={{ opacity: likeOpacity }} className="absolute left-5 top-5 rounded-lg border-4 border-accent bg-black/70 px-3 text-2xl font-black text-accent">LIKE</motion.div>
+        <motion.div style={{ opacity: nopeOpacity }} className="absolute right-5 top-5 rounded-lg border-4 border-rose-400 bg-black/70 px-3 text-2xl font-black text-rose-400">NOPE</motion.div>
       </motion.div>
     </div>
   )

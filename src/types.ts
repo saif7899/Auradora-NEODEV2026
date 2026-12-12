@@ -1,9 +1,10 @@
-export interface Backer { name: string; staked: number; entryListeners: number }
 export interface Artist {
   id: string; name: string; genre: string; imageUrl: string; bio: string
-  followers: number; monthlyListeners: number; backers: Backer[]
-  /** Listeners in each month before the first visit, oldest first. */
+  followers: number
+  /** Plays on Audius in each of the six months before `playsMonth`, oldest first. */
   history: number[]
+  /** Plays in `playsMonth` ("YYYY-MM"), the last full month when fetched. */
+  monthlyPlays: number; playsMonth: string
 }
 export interface Track {
   id: string; artistId: string; title: string; genre: string; mood: string

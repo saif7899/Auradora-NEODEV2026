@@ -52,7 +52,7 @@ export default function PlaylistPicker() {
         </div>
       )}
       {error && (
-        <p className="text-sm text-rose-700">{error} <button onClick={() => void load()} className="underline">Retry</button></p>
+        <p className="text-sm text-danger">{error} <button onClick={() => void load()} className="underline">Retry</button></p>
       )}
       {!expired && lists && (
         <div className="max-h-56 space-y-1 overflow-y-auto">
@@ -68,7 +68,7 @@ export default function PlaylistPicker() {
       {!expired && (
         <form onSubmit={create} className="flex gap-2">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Create new" maxLength={150} className="min-w-0 flex-1 rounded-xl bg-panel px-3 py-2 outline-none focus:ring-1 focus:ring-gold" />
-          <button disabled={creating || !name.trim()} aria-label="Create playlist" className="rounded-xl bg-brand px-3 text-fg disabled:opacity-50"><Plus size={18} /></button>
+          <button disabled={creating || !name.trim()} aria-label="Create playlist" className="flex items-center justify-center rounded-xl bg-brand px-3 text-onaccent disabled:opacity-50"><Plus size={18} /></button>
         </form>
       )}
     </section>

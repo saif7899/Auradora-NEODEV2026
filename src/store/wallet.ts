@@ -1,13 +1,15 @@
 // Auds: 10 a month, invested in artists, spent on their cosmetics. All client-side.
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { getArtist, getArtists } from '../api'
+import { getArtist } from '../api'
 import type { Banner } from '../types'
 
 export const MONTHLY_AUDS = 10
-// Listeners are fake, so growth is too. The past is in the seed; this is the monthly factor from
-// now on per artist, in seed order. Some shrink.
+// Past months are real Audius plays. The future hasn't happened, so "skip a month" simulates it:
+// each artist gets one of these monthly factors. Some shrink.
 const GROWTH = [1.6, 0.95, 1.25, 1.02, 1.4, 0.85, 1.15, 1.05]
+// Seeded artists in seed order, so the demo's numbers are fixed; others by their id.
+const SEEDED = ['a-z87gz', 'a-g4vaPp9', 'a-aAX9O6A', 'a-gY578aq', 'a-JbgW2', 'a-xdJY2', 'a-PPQ3dk', 'a-LjvkM']
 
 export const HISTORY_MONTHS = 6
 
@@ -43,18 +45,20 @@ export const useWallet = create<Wallet>()(
   ),
 )
 
-/** The one source of listener numbers: graphs, cards, your gains and your friends' all read it. */
-export function listenersAt(artistId: string, month: number): number {
+/** The one source of play counts: graphs, cards, your gains and your friends' all read it. */
+export function playsAt(artistId: string, month: number): number {
   const artist = getArtist(artistId)
-  if (month < 0) return artist.history[Math.max(HISTORY_MONTHS + month, 0)]
-  const index = getArtists().findIndex((a) => a.id === artistId)
-  return Math.round(artist.monthlyListeners * (GROWTH[index] ?? 1.1) ** month)
+  // At least 1: a month with no plays must not divide by zero.
+  if (month < 0) return Math.max(artist.history[Math.max(HISTORY_MONTHS + month, 0)], 1)
+  const seeded = SEEDED.indexOf(artistId)
+  const factor = GROWTH[seeded >= 0 ? seeded : [...artistId].reduce((n, c) => n + c.charCodeAt(0), 0) % GROWTH.length]
+  return Math.max(Math.round(artist.monthlyPlays * factor ** month), 1)
 }
 
-export const listenersNow = (artistId: string, skipped = useWallet.getState().skipped) => listenersAt(artistId, skipped)
+export const playsNow = (artistId: string, skipped = useWallet.getState().skipped) => playsAt(artistId, skipped)
 
-/** An investment grows and shrinks in proportion to the artist's listeners. */
-export const lotValue = (lot: Lot, skipped: number) => lot.amount * (listenersAt(lot.artistId, skipped) / listenersAt(lot.artistId, lot.month ?? 0))
+/** An investment grows and shrinks in proportion to the artist's plays. */
+export const lotValue = (lot: Lot, skipped: number) => lot.amount * (playsAt(lot.artistId, skipped) / playsAt(lot.artistId, lot.month ?? 0))
 
 export type Holding = Pick<Wallet, 'balance' | 'spent' | 'lots'>
 

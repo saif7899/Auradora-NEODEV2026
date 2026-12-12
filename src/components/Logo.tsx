@@ -13,7 +13,8 @@ export default function Logo({ className }: { className: string }) {
   }
   return (
     <h1 onClick={tap} className={`flex select-none items-center gap-2 ${className}`}>
-      <img src="/icons/mark.png" alt="" className="h-[1.6em] w-[1.6em]" />
+      <img src="/icons/mark.png" alt="" className="on-light h-[1.6em] w-[1.6em]" />
+      <img src="/icons/mark-dark.png" alt="" className="on-dark h-[1.6em] w-[1.6em]" />
       <span className="uppercase tracking-wide">{brand.name}</span>
     </h1>
   )

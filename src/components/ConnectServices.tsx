@@ -37,20 +37,20 @@ export default function ConnectServices() {
             </div>
           </div>
           {!connected && (
-            <button onClick={connect} disabled={busy || isNative} className={`${pill} bg-brand text-fg`}>
+            <button onClick={connect} disabled={busy || isNative} className={`${pill} bg-brand text-onaccent`}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
           )}
-          {connected && expired && <button onClick={() => void reconnect()} className={`${pill} bg-brand text-fg`}>Reconnect</button>}
+          {connected && expired && <button onClick={() => void reconnect()} className={`${pill} bg-brand text-onaccent`}>Reconnect</button>}
           {connected && <button onClick={disconnectYouTube} className={`${pill} bg-fg/10`}>Disconnect</button>}
         </div>
         {connected && <p className="mt-2 text-xs text-fg/70">Songs go to a YouTube playlist, which also shows up in YouTube Music.</p>}
-        {connected && expired && <p className="mt-2 text-xs text-rose-700">Your Google sign-in expired. Reconnect to keep adding songs.</p>}
+        {connected && expired && <p className="mt-2 text-xs text-danger">Your Google sign-in expired. Reconnect to keep adding songs.</p>}
         {isNative && <p className="mt-2 text-xs text-fg/70">Google doesn't allow sign-in inside the app, so this is demo mode. Use the website to connect.</p>}
-        {error && !connected && <p className="mt-2 text-xs text-rose-700">{error}</p>}
+        {error && !connected && <p className="mt-2 text-xs text-danger">{error}</p>}
       </div>
       {['Spotify', 'Apple Music'].map((name) => (
-        <div key={name} className="flex items-center justify-between rounded-xl bg-panel p-3 opacity-50">
+        <div key={name} className="flex items-center justify-between rounded-xl bg-panel p-3 opacity-60">
           <span className="font-medium">{name}</span>
           <span className="text-xs">Coming soon</span>
         </div>

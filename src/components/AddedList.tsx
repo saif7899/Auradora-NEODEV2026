@@ -13,7 +13,7 @@ export default function AddedList() {
         <div key={f.trackId} className="flex items-center gap-3 rounded-xl border border-rose-400/50 bg-rose-400/10 p-3">
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">{f.title}</div>
-            <div className="text-xs text-rose-700">Couldn't add it: {f.reason}</div>
+            <div className="text-xs text-danger">Couldn't add it: {f.reason}</div>
           </div>
           <button
             onClick={() => f.candidates ? useConnections.setState({ picking: f.trackId }) : void addSong({ id: f.trackId, title: f.title, artist: f.artist })}

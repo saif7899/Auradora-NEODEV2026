@@ -46,7 +46,7 @@ export default function VideoPicker() {
             <h2 className="font-semibold">Which one is it?</h2>
             <p className="truncate text-sm text-fg/70">{song.title} · {song.artist}</p>
           </div>
-          <button onClick={close} aria-label="Close" className="rounded-full p-1"><X size={20} /></button>
+          <button onClick={close} aria-label="Close" className="flex items-center justify-center rounded-full p-1"><X size={20} /></button>
         </div>
 
         {song.candidates?.length === 0 && <p className="text-sm text-fg/70">YouTube's search found nothing for this one.</p>}
@@ -59,7 +59,7 @@ export default function VideoPicker() {
               <div className="line-clamp-2 text-sm">{v.title}</div>
               <div className="truncate text-xs text-fg/70">{v.channel}</div>
             </div>
-            <button onClick={() => add(v.id, v.title)} className="bg-brand shrink-0 rounded-full px-3 py-1 text-sm font-medium text-fg">Add</button>
+            <button onClick={() => add(v.id, v.title)} className="bg-brand shrink-0 rounded-full px-3 py-1 text-sm font-medium text-onaccent">Add</button>
           </div>
         ))}
 
@@ -68,9 +68,9 @@ export default function VideoPicker() {
         </p>
         <form onSubmit={paste} className="flex gap-2">
           <input value={link} onChange={(e) => { setLink(e.target.value); setError('') }} placeholder="https://youtu.be/…" className="min-w-0 flex-1 rounded-xl bg-fg/5 px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gold" />
-          <button disabled={!link.trim()} className="bg-brand rounded-xl px-4 text-sm font-medium text-fg disabled:opacity-50">Add</button>
+          <button disabled={!link.trim()} className="bg-brand rounded-xl px-4 text-sm font-medium text-onaccent disabled:opacity-50">Add</button>
         </form>
-        {error && <p className="text-xs text-rose-700">{error}</p>}
+        {error && <p className="text-xs text-danger">{error}</p>}
       </div>
     </dialog>
   )

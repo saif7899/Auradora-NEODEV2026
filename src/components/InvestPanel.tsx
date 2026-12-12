@@ -20,10 +20,10 @@ export default function InvestPanel({ artistId }: { artistId: string }) {
         <h2 className="font-semibold">Invest Auds</h2>
         <span className="text-xs text-fg/70">{formatAuds(balance)} to spend</span>
       </div>
-      <p className="text-xs text-fg/70">Your Auds grow or shrink with {name}'s monthly listeners.</p>
+      <p className="text-xs text-fg/70">Your Auds grow or shrink with {name}'s monthly plays.</p>
       <div className="flex gap-2">
         {[1, 5].map((n) => (
-          <button key={n} onClick={() => put_in(n)} disabled={balance < n} className={`${button} bg-brand text-fg`}>Invest {n}</button>
+          <button key={n} onClick={() => put_in(n)} disabled={balance < n} className={`${button} bg-brand text-onaccent`}>Invest {n}</button>
         ))}
         <button onClick={() => put_in(balance)} disabled={balance <= 0} className={`${button} bg-fg/10`}>All in</button>
       </div>

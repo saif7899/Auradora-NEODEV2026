@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Colour tokens as RGB channels, so Tailwind's /opacity works. */
+:root { --ink: 20 20 19; --panel: 34 34 32; --fg: 244 244 240; --gold: 249 197 11; --danger: 251 113 133; --scrollbar: #4a4a46; --hover: 1.15; color-scheme: dark; }
+:root.light { --ink: 255 255 255; --panel: 244 244 241; --fg: 38 38 36; --gold: 133 97 0; --danger: 190 18 60; --scrollbar: #c9c9c4; --hover: 0.95; color-scheme: light; }
+:root:not(.light) .on-light, :root.light .on-dark { display: none; }
+
 @layer components {
   /* The logo's yellow. Text on it is charcoal; yellow is never text on white. */
   .bg-brand { @apply bg-accent; }
@@ -12,15 +17,15 @@ html, body, #root { height: 100%; }
 body { @apply bg-ink tabular-nums text-fg antialiased; overscroll-behavior: none; }
 
 /* The browser's own surfaces, in the brand colours. */
-:root { color-scheme: light; accent-color: #f9c50b; caret-color: #262624; scrollbar-color: #c9c9c4 transparent; }
+:root { accent-color: #f9c50b; caret-color: rgb(var(--fg)); scrollbar-color: var(--scrollbar) transparent; }
 ::selection { background: #f9c50b; color: #262624; }
-::placeholder { color: #262624b3; }
-:focus-visible { outline: 2px solid #262624; outline-offset: 2px; }
+::placeholder { color: rgb(var(--fg) / 0.7); }
+:focus-visible { outline: 2px solid rgb(var(--fg)); outline-offset: 2px; }
 
 /* Big enough to hit with a thumb, and they answer the pointer. */
-button { min-height: 2.75rem; transition: filter 150ms ease-out, transform 150ms ease-out, background-color 150ms ease-out; }
+button { min-height: 2.75rem; min-width: 2.75rem; transition: filter 150ms ease-out, transform 150ms ease-out, background-color 150ms ease-out; }
 @media (hover: hover) {
-  button:not(:disabled):not(.no-hover):hover { filter: brightness(0.95); }
+  button:not(:disabled):not(.no-hover):hover { filter: brightness(var(--hover)); }
 }
 @media (prefers-reduced-motion: reduce) {
   *:not(.animate-spin) { animation: none !important; transition-duration: 0.01ms !important; }

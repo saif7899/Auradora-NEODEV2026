@@ -4,7 +4,7 @@ import { getTrack } from '../api'
 import { scoutArtists } from '../scout'
 import { useConnections, type ServiceId } from '../store/connections'
 import { showToast } from '../store/toast'
-import { listenersNow } from '../store/wallet'
+import { playsNow } from '../store/wallet'
 import { mock } from './mock'
 import type { Candidate, IntegrationError, Playlist, SongRef } from './types'
 import { hasToken, loadGoogle, youtube } from './youtube'
@@ -83,7 +83,7 @@ export async function addSong(song: SongRef): Promise<void> {
   if (result.ok) {
     const scoutsBefore = scoutArtists(useConnections.getState().added).length
     const artistId = getTrack(song.id)?.artistId
-    const listeners = artistId ? listenersNow(artistId) : undefined
+    const listeners = artistId ? playsNow(artistId) : undefined
     useConnections.setState((s) => ({
       added: [{ listeners, trackId: song.id, title: song.title, artist: song.artist, service: id, playlist, matchedTitle: result.matchedTitle, at: Date.now() }, ...s.added],
     }))

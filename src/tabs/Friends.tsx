@@ -75,7 +75,7 @@ export default function Friends({ openId, onOpen, onSwipe, onArtist }: Props) {
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex gap-1">
+              <div className="flex gap-0.5">
                 {EMOJI.map((emoji) => (
                   <button
                     key={emoji}
@@ -91,7 +91,7 @@ export default function Friends({ openId, onOpen, onSwipe, onArtist }: Props) {
                   </button>
                 ))}
               </div>
-              <button onClick={() => swipeTheirs(friend)} className="rounded-full bg-brand px-3 py-1.5 text-sm font-medium text-fg active:scale-95">Swipe their music</button>
+              <button onClick={() => swipeTheirs(friend)} className="ml-auto rounded-full bg-brand px-3 py-1.5 text-sm font-medium text-onaccent active:scale-95">Swipe their music</button>
             </div>
           </div>
         )

@@ -1,5 +1,5 @@
 import { getFriends } from '../api'
-import { formatAuds, listenersAt, useWallet } from '../store/wallet'
+import { formatAuds, playsAt, useWallet } from '../store/wallet'
 import Avatar from './Avatar'
 import { Change, change } from './Holdings'
 
@@ -20,7 +20,7 @@ export default function Investors({ artistId }: { artistId: string }) {
           <div className="min-w-0 flex-1">
             <div className="font-medium">{friend.name}</div>
             <div className="text-xs text-fg/70">
-              {lots.map((l) => `${formatAuds(l.amount)} in at ${listenersAt(artistId, l.month).toLocaleString()} listeners`).join(', ')}
+              {lots.map((l) => `${formatAuds(l.amount)} in at ${playsAt(artistId, l.month).toLocaleString()} plays`).join(', ')}
             </div>
           </div>
           <div className="text-sm font-semibold"><Change percent={change(lots, skipped)!} /></div>

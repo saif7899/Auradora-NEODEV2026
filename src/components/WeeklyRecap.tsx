@@ -40,7 +40,7 @@ export default function WeeklyRecap() {
 
   const column = (title: string, items: string[]) => (
     <div className="min-w-0">
-      <h3 className="text-xs font-bold text-fg">{title}</h3>
+      <h3 className="text-xs font-bold text-onaccent">{title}</h3>
       {items.length === 0 && <div className="text-sm">Swipe to find out</div>}
       {items.map((item, i) => (
         <div key={item} className="truncate text-sm font-semibold">{i + 1}. {item}</div>
@@ -50,7 +50,7 @@ export default function WeeklyRecap() {
 
   return (
     <section className="space-y-3">
-      <div className="space-y-4 rounded-3xl bg-accent p-5 text-fg">
+      <div className="space-y-4 rounded-3xl bg-accent p-5 text-onaccent">
         <div className="flex items-baseline justify-between">
           <h2 className="text-xl font-black">Weekly Recap</h2>
           <span className="text-sm font-bold">{brand.name}</span>
@@ -62,9 +62,9 @@ export default function WeeklyRecap() {
         <div className="flex items-end justify-between">
           <div>
             <div className="text-3xl font-black">{scouts.length}</div>
-            <div className="text-xs text-fg">Day-1 Scout artists</div>
+            <div className="text-xs text-onaccent">Day-1 Scout artists</div>
           </div>
-          <button onClick={() => void share()} className="flex items-center gap-1 rounded-full bg-fg px-4 py-2 text-sm font-medium text-[#fff] active:scale-95">
+          <button onClick={() => void share()} className="flex items-center gap-1 rounded-full bg-onaccent px-4 py-2 text-sm font-medium text-[#fff] active:scale-95">
             <Share2 size={16} /> Share
           </button>
         </div>

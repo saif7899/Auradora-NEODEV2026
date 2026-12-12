@@ -30,7 +30,7 @@ export default function BannerShop() {
                   {equipped === b.id ? 'Remove' : 'Use'}
                 </button>
               ) : (
-                <button onClick={() => buy(b)} disabled={short > 0} className="bg-brand shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-fg disabled:opacity-40">
+                <button onClick={() => buy(b)} disabled={short > 0} className="bg-brand shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-onaccent disabled:opacity-40">
                   {short > 0 ? `${b.price} Auds · need ${formatAuds(short)}` : `Buy · ${b.price} Auds`}
                 </button>
               )}

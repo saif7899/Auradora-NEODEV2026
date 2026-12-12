@@ -28,7 +28,7 @@ export function change(lots: Lot[], skipped: number): number | null {
 }
 
 export function Change({ percent }: { percent: number }) {
-  return <span className={percent < 0 ? 'text-rose-700' : 'text-gold'}>{percent > 0 ? '+' : ''}{percent}%</span>
+  return <span className={percent < 0 ? 'text-danger' : 'text-gold'}>{percent > 0 ? '+' : ''}{percent}%</span>
 }
 
 interface Props {

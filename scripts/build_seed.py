@@ -9,6 +9,7 @@ import time
 import unicodedata
 import urllib.parse
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 AUDIUS = "https://api.audius.co/v1"
@@ -17,14 +18,9 @@ OUT = Path(__file__).resolve().parent.parent / "src" / "data" / "seed.json"
 GENRES = ["Electronic", "Hip-Hop/Rap", "Alternative", "Lo-Fi"]
 ARTISTS_PER_GENRE = 2
 MAX_FOLLOWERS = 3000
-# Slot 0 is the demo's underground artist (A1).
-LISTENERS = [4200, 48000, 7800, 132000, 2900, 26500, 9100, 61000]
 # Keep the demo clean: no unlicensed-looking remixes, no profanity on the projector.
 SKIP_TITLE = re.compile(r"remix|bootleg|flip\b|edit\b|cover\b|mashup|type beat|snippet|\bmix\b|preview|demo\b|fuck|shit|bitch|nigg|sex", re.I)
 MOODS = {"Electronic": "Energizing", "Hip-Hop/Rap": "Gritty", "Alternative": "Melancholy", "Lo-Fi": "Peaceful"}
-# (staked, entry listeners): at 4.2K listeners the user's 100 ranks 6th, after +100K 3rd.
-BACKERS = [("nova", 200, 500), ("kestrel", 80, 1000), ("juno", 70, 1000), ("orbit", 60, 500), ("mothlamp", 50, 600)]
-
 # (id, name, avatar colour, genre weights, mood weights)
 FRIENDS = [
     ("f-maya", "Maya", "#f472b6", {"Electronic": 8, "Lo-Fi": 2}, {"Excited": 6, "Energizing": 4}),
@@ -35,27 +31,29 @@ FRIENDS = [
     ("f-dex", "Dex", "#fb7185", {"Alternative": 6, "Electronic": 1}, {"Defiant": 6}),
 ]
 
-# Listeners for the six months before the first visit, oldest first, in the same order as LISTENERS.
-HISTORY = [
-    [1000, 1400, 2100, 2300, 2700, 3100],
-    [150000, 300000, 480000, 260000, 90000, 52000],
-    [3000, 3600, 4300, 5000, 6000, 6900],
-    [124000, 127000, 125000, 129000, 128000, 130000],
-    [900, 1100, 1500, 2000, 2100, 2500],
-    [60000, 140000, 265000, 150000, 60000, 31000],
-    [5000, 5600, 6100, 6900, 7300, 8100],
-    [36000, 40000, 46000, 50000, 54000, 58000],
-]
-
 # (balance, spent, banners owned, banner shown, [(artist index, Auds in, month invested: -1 is last month)])
 WALLETS = {
-    "f-maya": (6, 20, ["b-moss"], "b-moss", [(0, 10, -4)]),
-    "f-jordan": (14, 12, ["b-lanterns"], "b-lanterns", [(2, 8, -2)]),
-    "f-priya": (2, 55, ["b-orbit", "b-moss"], "b-orbit", [(7, 12, -5)]),
-    "f-theo": (20, 8, ["b-tide"], "b-tide", [(4, 5, -3)]),
-    "f-sam": (9, 0, [], None, [(1, 6, -1)]),
-    "f-dex": (0.3, 0, [], None, [(5, 30, -4), (1, 10, -3)]),
+    "f-maya": (6, 20, ["b-moss"], "b-moss", [(0, 1, -1)]),
+    "f-jordan": (14, 12, ["b-lanterns"], "b-lanterns", [(3, 8, -1)]),
+    "f-priya": (2, 55, ["b-orbit", "b-moss"], "b-orbit", [(7, 12, -1)]),
+    "f-theo": (20, 8, ["b-tide"], "b-tide", [(4, 5, -5)]),
+    "f-sam": (9, 0, [], None, [(2, 6, -1)]),
+    "f-dex": (0.3, 0, [], None, [(4, 30, -4), (2, 10, -1)]),
 }
+
+
+def monthly_plays(user_id):
+    """Real plays per month from Audius: the six months before last, last month, and its name."""
+    today = date.today()
+    months = []
+    for back in range(7, 0, -1):
+        year, month = divmod(today.year * 12 + today.month - 1 - back, 12)
+        months.append(f"{year}-{month + 1:02}")
+    raw = get_json(f"{AUDIUS}/users/{user_id}/listen_counts_monthly",
+                   {"start_time": f"{months[0]}-01", "end_time": f"{today:%Y-%m}-01", "app_name": APP}).get("data") or {}
+    plays = {k[:7]: v["totalListens"] for k, v in raw.items()}
+    values = [plays.get(m, 0) for m in months]
+    return values[:6], values[6], months[6]
 
 
 def friend(spec, artists, tracks):
@@ -220,10 +218,8 @@ def feed_order(artists, tracks):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     artists, tracks, skipped = pick_artists()
-    for i, artist in enumerate(artists):
-        artist["monthlyListeners"] = LISTENERS[i]
-        artist["history"] = HISTORY[i]
-        artist["backers"] = [{"name": n, "staked": s, "entryListeners": e} for n, s, e in BACKERS]
+    for artist in artists:
+        artist["history"], artist["monthlyPlays"], artist["playsMonth"] = monthly_plays(artist["id"][2:])
     tracks = feed_order(artists, tracks)
     a1, a3, a5 = artists[0], artists[2], artists[4]
     seed = {
@@ -244,11 +240,11 @@ def main():
     OUT.write_text(json.dumps(seed, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     names = {a["id"]: a for a in artists}
-    print("\n| # | Title | Artist | Listeners | Genre | iTunes | Playable |")
+    print("\n| # | Title | Artist | Plays last month | Genre | iTunes | Playable |")
     print("|---|---|---|---|---|---|---|")
     for i, t in enumerate(tracks, 1):
         a = names[t["artistId"]]
-        print(f"| {i} | {t['title']} | {a['name']} | {a['monthlyListeners']:,} | {t['genre']} | {'yes' if t['previewUrl'] else 'no'} | yes |")
+        print(f"| {i} | {t['title']} | {a['name']} | {a['monthlyPlays']:,} | {t['genre']} | {'yes' if t['previewUrl'] else 'no'} | yes |")
     for title, artist, genre in skipped:
         print(f"skipped (stream or art failed): {title} / {artist} / {genre}")
     print(f"\nWrote {OUT}")

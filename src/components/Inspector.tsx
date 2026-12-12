@@ -12,7 +12,7 @@ function Weights({ title, map, label = (k: string) => k }: { title: string; map:
       {rows.map(([k, v]) => (
         <div key={k} className="flex justify-between gap-2">
           <span className="truncate">{label(k)}</span>
-          <span className={v < 0 ? 'text-rose-700' : 'text-gold'}>{v > 0 ? '+' : ''}{v}</span>
+          <span className={v < 0 ? 'text-danger' : 'text-gold'}>{v > 0 ? '+' : ''}{v}</span>
         </div>
       ))}
     </div>
@@ -27,7 +27,7 @@ export default function Inspector({ track }: { track: Track }) {
       <div className="font-mono text-xs">
         This card: genre {s.genre} + mood {s.mood} + artist {s.artist} + underground {s.bonus} = <b className="text-gold">{s.total}</b>
       </div>
-      {!s.bonus && <div className="text-xs text-fg/70">+{UNDERGROUND_BONUS} applies under 10,000 listeners.</div>}
+      {!s.bonus && <div className="text-xs text-fg/70">+{UNDERGROUND_BONUS} applies under 10,000 plays a month.</div>}
       <div className="grid grid-cols-3 gap-3">
         <Weights title="Genre" map={genre} />
         <Weights title="Mood" map={mood} />

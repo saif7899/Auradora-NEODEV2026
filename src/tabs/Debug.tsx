@@ -12,7 +12,7 @@ export default function Debug({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-20 space-y-4 overflow-y-auto bg-ink p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <h1 className="text-xl font-bold">Playback debug</h1>
       <p className="text-sm text-fg/70">{song.title} by {getArtist(song.artistId).name}</p>
-      <button className={`${button} bg-brand text-fg`} onClick={() => playFull(song, tracks.map((t) => t.id))}>Play full song</button>
+      <button className={`${button} bg-brand text-onaccent`} onClick={() => playFull(song, tracks.map((t) => t.id))}>Play full song</button>
       <button className={`${button} bg-panel`} onClick={toggle}>Pause / resume</button>
       <pre className="rounded-xl bg-panel p-3 text-xs">
         {[

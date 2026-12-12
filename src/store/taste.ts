@@ -8,7 +8,8 @@ import type { Reaction, Track } from '../types'
 const DELTA: Record<Reaction, [number, number]> = { like: [3, 5], dislike: [-4, -10], save: [2, 2] }
 const QUICK_SKIP = -1.5
 const allIds = () => getTracks().map((t) => t.id)
-const add = (map: Record<string, number>, key: string, d: number) => ({ ...map, [key]: (map[key] ?? 0) + d })
+// Some Audius songs have no mood; an empty key would become a taste of its own.
+const add = (map: Record<string, number>, key: string, d: number) => (key ? { ...map, [key]: (map[key] ?? 0) + d } : map)
 
 interface Taste extends Weights {
   feed: string[]
@@ -18,6 +19,8 @@ interface Taste extends Weights {
   closeFriendFeed: () => void
   /** Move past a card without judging it, e.g. when its audio won't load. */
   skip: (id: string) => void
+  /** Put newly loaded songs at the end of the feed. */
+  append: (ids: string[]) => void
   inspectorOn: boolean
   react: (track: Track, kind: Reaction, quickSkip: boolean) => void
   restart: () => void
@@ -39,6 +42,7 @@ export const useTaste = create<Taste>()(
           feed: s.feed.includes(id) ? [...s.feed.filter((x) => x !== id), id] : s.feed,
           friendFeed: s.friendFeed && { ...s.friendFeed, ids: s.friendFeed.ids.filter((x) => x !== id) },
         })),
+      append: (ids) => set((s) => ({ feed: [...s.feed, ...ids.filter((id) => !s.feed.includes(id))] })),
       inspectorOn: false,
       react: (t, kind, quickSkip) =>
         set((s) => {

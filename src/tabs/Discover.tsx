@@ -1,6 +1,6 @@
 import { ChevronUp, Heart, Play, SlidersHorizontal, X, Bookmark } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { getArtist, getFriend, getTrack } from '../api'
+import { getArtist, getFriend, getTrack, loadMore } from '../api'
 import { playFull, playPreview, preload } from '../audio'
 import Inspector from '../components/Inspector'
 import Logo from '../components/Logo'
@@ -11,6 +11,8 @@ import { usePlayer } from '../store/player'
 import { useTaste } from '../store/taste'
 import { showToast } from '../store/toast'
 import type { Reaction } from '../types'
+
+const MORE_AT = 4
 
 export default function Discover({ onArtist }: { onArtist: (id: string) => void }) {
   const { feed, friendFeed, inspectorOn, react, restart, closeFriendFeed, toggleInspector } = useTaste()
@@ -31,6 +33,11 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
   useEffect(() => {
     if (track && !usePlayer.getState().trackId) playPreview(track)
   }, [track])
+
+  // Fetch more before the feed runs out. The ten seeded songs are never reordered by this.
+  useEffect(() => {
+    if (!friendFeed && ids.length <= MORE_AT) void loadMore().then((more) => useTaste.getState().append(more))
+  }, [friendFeed, ids.length])
 
   // A new seed can drop ids that an old persisted feed still holds.
   useEffect(() => {
@@ -80,7 +87,7 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
         <p>{friend ? `That's all of ${friend.name}'s picks.` : "You're all caught up."}</p>
-        <button onClick={friend ? leaveFriend : restart} className="rounded-full bg-brand px-5 py-2 font-medium text-fg">{friend ? 'Back to your feed' : 'Start over'}</button>
+        <button onClick={friend ? leaveFriend : restart} className="rounded-full bg-brand px-5 py-2 font-medium text-onaccent">{friend ? 'Back to your feed' : 'Start over'}</button>
       </div>
     )
   }
@@ -90,7 +97,7 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
     <div className="mx-auto flex h-full w-full max-w-md flex-col gap-3 p-3">
       <div className="flex items-center justify-between">
         <Logo className="text-xl font-bold lg:invisible" />
-        <button onClick={toggleInspector} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs ${inspectorOn ? 'bg-brand text-fg' : 'bg-panel'}`}>
+        <button onClick={toggleInspector} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs ${inspectorOn ? 'bg-brand text-onaccent' : 'bg-panel'}`}>
           <SlidersHorizontal size={14} /> Algorithm Inspector
         </button>
       </div>
@@ -112,9 +119,9 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
         />
       </div>
       <div className="flex items-center justify-center gap-4">
-        <button aria-label="Nope" className={`${round} text-rose-600`} onClick={() => card.current?.fling('dislike')}><X /></button>
+        <button aria-label="Nope" className={`${round} text-danger`} onClick={() => card.current?.fling('dislike')}><X /></button>
         <button aria-label="Save for later" className={round} onClick={() => onReact('save')}><Bookmark /></button>
-        <button aria-label="Play full song" className="rounded-full bg-brand p-3 text-fg active:scale-95" onClick={() => playFull(track)}><Play /></button>
+        <button aria-label="Play full song" className="rounded-full bg-brand p-3 text-onaccent active:scale-95" onClick={() => playFull(track)}><Play /></button>
         <button aria-label="Artist profile" className={round} onClick={() => onArtist(track.artistId)}><ChevronUp /></button>
         <button aria-label="Like" className={`${round} text-gold`} onClick={() => card.current?.fling('like')}><Heart /></button>
       </div>

@@ -18,10 +18,10 @@ export default function MiniPlayer() {
           <div className="truncate text-sm font-medium">{track.title}</div>
           <div className="truncate text-xs text-fg/70">{getArtist(track.artistId).name}</div>
         </div>
-        <span className={`rounded-full px-2 py-0.5 text-[10px] uppercase ${mode === 'full' ? 'bg-brand text-fg' : 'bg-fg/10'}`}>
+        <span className={`rounded-full px-2 py-0.5 text-[11px] uppercase ${mode === 'full' ? 'bg-brand text-onaccent' : 'bg-fg/10'}`}>
           {mode === 'full' ? 'Full' : 'Preview'}
         </span>
-        <button onClick={toggle} aria-label={isPlaying ? 'Pause' : 'Play'} className="p-2">
+        <button onClick={toggle} aria-label={isPlaying ? 'Pause' : 'Play'} className="flex justify-center p-2">
           {loading ? <Loader2 size={22} className="animate-spin" /> : isPlaying ? <Pause size={22} /> : <Play size={22} />}
         </button>
       </div>
