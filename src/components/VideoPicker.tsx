@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { addSong } from '../integrations'
-import { videoIdFrom } from '../integrations/youtube'
+import { PICKED, videoIdFrom } from '../integrations/youtube'
 import { useConnections } from '../store/connections'
 
 /** Shown when the app isn't sure which video is the song: you decide, nothing is guessed. */
@@ -27,7 +27,7 @@ export default function VideoPicker() {
   const paste = (e: FormEvent) => {
     e.preventDefault()
     const id = videoIdFrom(link)
-    if (id) add(id, 'Video you picked')
+    if (id) add(id, PICKED)
     else setError("That doesn't look like a YouTube link.")
   }
   const query = encodeURIComponent(`${song.title} ${song.artist}`)

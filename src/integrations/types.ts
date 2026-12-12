@@ -1,6 +1,7 @@
 export interface Playlist { id: string; name: string }
 
-export interface Video { id: string; title: string }
+/** `full` marks one that was checked and is not a Short. */
+export interface Video { id: string; title: string; full?: boolean }
 export interface Candidate extends Video { channel: string }
 
 /** `video` is set when the user chose it, which skips the search. */

@@ -29,11 +29,11 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 | 0:10 | **Sign in** → pick the demo account | Click | "Signed in as …" | "My real YouTube account." |
 | 0:25 | Under Default playlist, type **Audora Demo** (add a number if that name is taken) → **+** → **Discover** | Click | "Swipe right adds to Audora Demo" | "A brand-new, empty playlist." |
 | 0:40 | Swipe **right** on "Eight In The Morning" | **→** | "Adding…", then "Added to Audora Demo" with a **Day-1 Scout: NOSAM** badge | "One swipe." |
-| 0:45 | Tap **Open in YouTube** on the message (it stays 8 seconds) | Click | The real playlist, with that song in it | "It's really there. And NOSAM has 4,200 listeners, so I'm a Day-1 Scout." |
+| 0:45 | Tap **Open in YouTube** on the message (it stays 8 seconds) | Click | The real playlist, with that song in it | "It's really there. And NOSAM is still small, so I'm a Day-1 Scout." |
 | 1:00 | Go back to Audora. Tap **Algorithm Inspector** | Click | Weights: Electronic, Excited and NOSAM are up | "Nothing hidden: this is why you see each song." |
 | 1:10 | Wait 3 seconds, then swipe **left** on "Relevant Future" | **←** | Energizing and Sudakra turn negative | "Not for me. It reacts immediately." |
 | 1:20 | **Long-press** "Bear In Mind" | **↓** | "Saved for later"; Grixxly and Hip-Hop go up | "Not sure yet? Save it." |
-| 1:25 | Close the Inspector, then swipe **up** on "So Alive" | **↑** | NOSAM's growth graph, with Maya marked where they got in; **Invest Auds**, 10 to spend | "NOSAM is taking off, and Maya's already doubled their Auds. I get 10 a month to back artists." |
+| 1:25 | Close the Inspector, then swipe **up** on "So Alive" | **↑** | NOSAM's graph of real Audius plays, with Maya marked where they got in; **Invest Auds**, 10 to spend | "Real play counts from Audius: NOSAM just took off. Maya put in 1 Aud the month before, and it's worth 34 now. I get 10 a month to back artists." |
 | 1:30 | **Invest 5**, then **Back** | Click | "Invested 5 Auds in NOSAM" | "Half of it on NOSAM. If they grow, so do my Auds." |
 | 1:40 | Swipe **right** on "So Alive" | **→** | "Added to Audora Demo" | "And their song goes in the playlist." |
 | 1:45 | Tap **Friends** | Click | Six friends with their banners and Auds, sorted by match. Maya is top, about 40% | "These percentages come from my swipes, live." |
@@ -45,14 +45,15 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 | 2:45 | Scroll to the banners, **Buy** "Paper Lanterns" (12 Auds), then scroll to the top | Click | The banner on the profile; net worth 11, all-time 23 | "I spend Auds on art made by artists, and that supports them." |
 | 3:00 | Stop | | | "Audora: find them first." |
 
-If there's time, refresh the YouTube tab to show all three songs, or open **Dex** under Friends: the friend whose investments went badly. Tap V3553L there to see Dex bought at the very top.
+If there's time, refresh the YouTube tab to show all three songs, or open **Dex** under Friends: the friend whose investments went badly. Tap N.F.G. there to see Dex bought at the very top.
 
 ## Before the day
 
 - [ ] Run the whole script with real sign-in, on the screen you'll present on. All three right swipes must say "Added to …". This also saves the video matches in that browser, even through "Reset demo", so later runs barely use the 100-searches-a-day limit.
 - [ ] If a song says "Couldn't add it yet", tap **Choose video** and pick it (or paste its link). The app remembers, so it adds by itself from then on, even after "Reset demo".
 - [ ] Check that "Open in YouTube" opens in the demo account. The playlist is private.
-- [ ] Say "skip a month" is a demo control: listener growth is simulated.
+- [ ] Say "skip a month" is a demo control: the months it adds are simulated. The past months are real Audius plays (plays, not listeners).
+- [ ] After the ten demo songs the feed continues with live songs from Audius. The script never gets that far.
 - [ ] Record a backup video of a clean run.
 
 ## If something goes wrong
@@ -69,5 +70,5 @@ If there's time, refresh the YouTube tab to show all three songs, or open **Dex*
 
 ## Don't do these on stage
 
-- Don't tap a card or the ▶ button: they play the full Audius track, not the preview.
+- Songs play in full from Audius. Tapping the card or the middle button pauses and resumes. If a stream hasn't started after 5 seconds, the app switches to the 30-second preview by itself.
 - Don't tap **Demo: skip a month** before 2:35: the listener numbers and Auds would differ from the script.

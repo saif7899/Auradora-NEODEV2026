@@ -1,18 +1,24 @@
 import { ArrowLeft, Play } from 'lucide-react'
 import { getArtist, getTracks } from '../api'
-import { playFull } from '../audio'
+import { play } from '../audio'
 import GrowthChart from '../components/GrowthChart'
 import { Change } from '../components/Holdings'
 import InvestPanel from '../components/InvestPanel'
 import Investors from '../components/Investors'
 import { HISTORY_MONTHS, playsAt, useWallet } from '../store/wallet'
 
+const MIN_BASE = 10
+
 export default function ArtistProfile({ artistId, onBack }: { artistId: string; onBack: () => void }) {
   const artist = getArtist(artistId)
   const tracks = getTracks().filter((t) => t.artistId === artistId)
   const skipped = useWallet((s) => s.skipped)
   const now = playsAt(artistId, skipped)
-  const since = (month: number) => Math.round((now / playsAt(artistId, month) - 1) * 100)
+  // A percentage over a handful of plays is noise, so those comparisons are left out.
+  const growth = [[1, 'this month'], [HISTORY_MONTHS, `in ${HISTORY_MONTHS} months`]].flatMap(([back, label]) => {
+    const then = playsAt(artistId, skipped - (back as number))
+    return then >= MIN_BASE ? [{ label, percent: Math.round((now / then - 1) * 100) }] : []
+  })
 
   return (
     <div className="mx-auto max-w-md space-y-4 p-4">
@@ -23,9 +29,11 @@ export default function ArtistProfile({ artistId, onBack }: { artistId: string; 
           <h1 className="text-2xl font-bold">{artist.name}</h1>
           <p className="text-gold">{now.toLocaleString()} plays a month on Audius</p>
           <p className="text-xs text-fg/70">{artist.followers.toLocaleString()} followers</p>
-          <p className="text-xs text-fg/70">
-            <Change percent={since(skipped - 1)} /> this month · <Change percent={since(skipped - HISTORY_MONTHS)} /> in {HISTORY_MONTHS} months
-          </p>
+          {growth.length > 0 && (
+            <p className="text-xs text-fg/70">
+              {growth.map((g, i) => <span key={g.label}>{i > 0 && ' · '}<Change percent={g.percent} /> {g.label}</span>)}
+            </p>
+          )}
         </div>
       </div>
       <p className="line-clamp-2 text-sm text-fg/70">{artist.bio}</p>
@@ -33,7 +41,7 @@ export default function ArtistProfile({ artistId, onBack }: { artistId: string; 
       <InvestPanel artistId={artistId} />
       <Investors artistId={artistId} />
       {tracks.map((t) => (
-        <button key={t.id} onClick={() => playFull(t, tracks.map((x) => x.id))} className="flex w-full items-center gap-3 rounded-xl bg-panel p-2 text-left">
+        <button key={t.id} onClick={() => play(t, tracks.map((x) => x.id))} className="flex w-full items-center gap-3 rounded-xl bg-panel p-2 text-left">
           <img src={t.artworkUrl} alt="" className="h-12 w-12 rounded object-cover" />
           <span className="min-w-0 flex-1 truncate">{t.title}</span>
           <Play size={18} />

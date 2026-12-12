@@ -9,6 +9,7 @@ import type { Track } from './types'
 
 const PREVIEW_SEC = 15
 const STALL_MS = 10_000
+const FALLBACK_MS = 5_000 // shorter when there is still a preview to fall back on
 const MAX_FAILURES = 3
 const el = new Audio()
 const preloaded = new Map<string, HTMLAudioElement>()
@@ -25,11 +26,17 @@ function load(track: Track, mode: 'full' | 'preview') {
   start()
 }
 
+/** A full stream is playing and the iTunes preview is still untried. */
+function hasBackup() {
+  const { trackId, mode } = usePlayer.getState()
+  return mode === 'full' && !!getTrack(trackId ?? '')?.previewUrl
+}
+
 function start() {
   clearTimeout(stall)
   set({ loading: true })
   // A connection that hangs never raises an error, so give up after a while.
-  stall = window.setTimeout(() => { if (el.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) fail() }, STALL_MS)
+  stall = window.setTimeout(() => { if (el.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) fail() }, hasBackup() ? FALLBACK_MS : STALL_MS)
   void el.play().catch((e: Error) => {
     if (e.name !== 'NotAllowedError') return // interrupted by the next load, or reported by 'error'
     settle() // autoplay was blocked: nothing is wrong with the file
@@ -41,7 +48,8 @@ function start() {
 const GESTURES = ['click', 'keydown'] as const
 function resume() {
   GESTURES.forEach((g) => window.removeEventListener(g, resume))
-  if (el.paused) start()
+  // After the event's own handlers, so a key that also means "play or pause" doesn't undo this.
+  window.setTimeout(() => { if (el.paused) start() })
 }
 
 function settle() {
@@ -54,6 +62,7 @@ function fail() {
   const { trackId, queue } = usePlayer.getState()
   const track = getTrack(trackId ?? '')
   if (!track) return
+  if (hasBackup()) return load(track, 'preview') // the same song, so nothing to report
   if (++failures >= MAX_FAILURES) {
     el.pause()
     return showToast({ tone: 'error', text: "Audio isn't loading", detail: 'Check your connection, then press play.' })
@@ -65,7 +74,7 @@ function fail() {
     skip(track.id)
     const state = useTaste.getState()
     const next = getTrack((state.friendFeed?.ids ?? state.feed)[0] ?? '')
-    if (next) playPreview(next)
+    if (next) play(next)
   } else step(1)
 }
 
@@ -74,12 +83,8 @@ function pause() {
   el.pause()
 }
 
-export function playPreview(track: Track) {
-  set({ queue: [track.id] })
-  load(track, 'preview')
-}
-
-export function playFull(track: Track, queue: string[] = [track.id]) {
+/** The full song where there is one, else the preview. */
+export function play(track: Track, queue: string[] = [track.id]) {
   set({ queue })
   load(track, 'full')
 }
@@ -97,9 +102,15 @@ export function step(delta: 1 | -1) {
   if (next) load(next, mode)
 }
 
+/** Play this song, or pause and resume it if it is already the one loaded. */
+export function playOrPause(track: Track) {
+  if (usePlayer.getState().trackId === track.id) toggle()
+  else play(track)
+}
+
 /** Buffer only the next two feed cards. */
 export function preload(tracks: Track[]) {
-  const urls = tracks.slice(0, 2).map(previewUrl)
+  const urls = tracks.slice(0, 2).map((t) => fullUrl(t) ?? previewUrl(t))
   for (const [url, audio] of preloaded) {
     if (urls.includes(url)) continue
     audio.removeAttribute('src')
@@ -153,7 +164,11 @@ el.addEventListener('pause', () => {
 })
 el.addEventListener('durationchange', syncPosition)
 el.addEventListener('seeked', syncPosition)
-el.addEventListener('ended', () => step(1))
+el.addEventListener('ended', () => {
+  if (usePlayer.getState().queue.length > 1) return step(1)
+  el.currentTime = 0
+  start()
+})
 el.addEventListener('timeupdate', () => {
   if (usePlayer.getState().mode === 'preview' && el.currentTime >= PREVIEW_SEC) el.currentTime = 0
   set({ position: el.currentTime, duration: Number.isFinite(el.duration) ? el.duration : 0 })

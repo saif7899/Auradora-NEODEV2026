@@ -4,7 +4,7 @@ import { playsAt, HISTORY_MONTHS } from '../store/wallet'
 export default function Sparkline({ artistId, month, skipped }: { artistId: string; month: number; skipped: number }) {
   const months = Array.from({ length: HISTORY_MONTHS + skipped + 1 }, (_, i) => i - HISTORY_MONTHS)
   const values = months.map((m) => playsAt(artistId, m))
-  const max = Math.max(...values)
+  const max = Math.max(...values, 1)
   const x = (m: number) => 4 + ((m + HISTORY_MONTHS) / (months.length - 1)) * 56
   const y = (v: number) => 24 - (v / max) * 20
   const entry = Math.max(month, -HISTORY_MONTHS)

@@ -1,5 +1,6 @@
 // YouTube Data API v3 from the browser: Google Identity Services token flow, no backend.
 // Quota per day: search.list has its own 100 calls; inserts cost 50 of 10,000 units, lists cost 1.
+import { getTrack } from '../api'
 import { IntegrationError, type Candidate, type MusicService, type Playlist, type SongRef, type Video } from './types'
 
 const SCOPE = 'https://www.googleapis.com/auth/youtube'
@@ -128,6 +129,7 @@ export function isMatch(track: SongRef, videoTitle: string, channel: string): bo
   return !altered && title.includes(song) && artists.some((a) => who.includes(a))
 }
 
+export const PICKED = 'Video you picked' // a link the user pasted
 const keyOf = (track: SongRef) => `${squash(track.title)}|${squash(track.artist)}`
 
 /** The video id in a watch, share, shorts or YouTube Music link. */
@@ -152,21 +154,71 @@ async function search(q: string): Promise<Candidate[]> {
   return items.map((i) => ({ id: i.id.videoId, title: decode(i.snippet.title), channel: decode(i.snippet.channelTitle) }))
 }
 
+// --- Shorts ---
+
+interface Details {
+  id: string
+  snippet?: { title?: string; description?: string }
+  contentDetails?: { duration?: string }
+  /** Sized to the video's own shape when maxHeight is asked for. */
+  player?: { embedWidth?: string | number; embedHeight?: string | number }
+}
+
+/** "PT2M5S" to seconds. */
+const seconds = (iso = '') => {
+  const [, h, m, s] = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/) ?? []
+  return Number(h ?? 0) * 3600 + Number(m ?? 0) * 60 + Number(s ?? 0)
+}
+
+/**
+ * Search doesn't say which results are Shorts, so judge by the hashtag, or by being three minutes
+ * or less and either upright or clearly a cut of a longer song.
+ */
+function isShort(v: Details, songSec: number): boolean {
+  if (/#shorts?\b/i.test(`${v.snippet?.title} ${v.snippet?.description}`)) return true
+  const length = seconds(v.contentDetails?.duration)
+  if (!length || length > 180) return false
+  const upright = Number(v.player?.embedHeight) > Number(v.player?.embedWidth)
+  return upright || (songSec > 0 && length < songSec * 0.75)
+}
+
+/** Which of these ids are Shorts. One quota unit; if it fails, none are ruled out. */
+async function shortsAmong(ids: string[], songSec: number): Promise<Set<string>> {
+  if (!ids.length) return new Set()
+  try {
+    const { items } = await call<{ items?: Details[] }>('videos', { part: 'snippet,contentDetails,player', id: ids.join(), maxHeight: '720' })
+    return new Set((items ?? []).filter((v) => isShort(v, songSec)).map((v) => v.id))
+  } catch (e) {
+    if ((e as IntegrationError).code === 'auth') throw e
+    return new Set()
+  }
+}
+
 /** A sure match, or else what the user can choose from. */
 async function findVideo(track: SongRef): Promise<{ video: Video } | { candidates: Candidate[] }> {
   if (track.video) return { video: track.video }
+  const songSec = getTrack(track.id)?.durationSec ?? 0
+  // A video remembered before Shorts were checked gets checked once. A link the user chose stays.
   const cached = videoCache()[keyOf(track)]
-  if (cached) return { video: cached }
+  if (cached && (cached.full || cached.title === PICKED || !(await shortsAmong([cached.id], songSec)).size)) return { video: cached }
 
   const seen = new Map<string, Candidate>()
+  const shorts = new Set<string>()
+  let short: Video | undefined
   // Small artists rarely label uploads "official audio", so also try without it. Each try is one of 100 daily searches.
   for (const q of [`${track.title} ${track.artist} official audio`, `${track.title} ${track.artist}`]) {
     const results = await search(q)
-    const hit = results.find((v) => isMatch(track, v.title, v.channel))
-    if (hit) return { video: { id: hit.id, title: hit.title } }
+    for (const id of await shortsAmong(results.map((v) => v.id), songSec)) shorts.add(id)
+    const hits = results.filter((v) => isMatch(track, v.title, v.channel))
+    const hit = hits.find((v) => !shorts.has(v.id))
+    if (hit) return { video: { id: hit.id, title: hit.title, full: true } }
+    short ??= hits[0] && { id: hits[0].id, title: hits[0].title }
     for (const v of results) seen.set(v.id, v)
   }
-  return { candidates: [...seen.values()].slice(0, 6) }
+  // Only a Short names this song: better than nothing.
+  if (short) return { video: short }
+  const candidates = [...seen.values()].sort((a, b) => Number(shorts.has(a.id)) - Number(shorts.has(b.id)))
+  return { candidates: candidates.slice(0, 6) }
 }
 
 async function insert(playlistId: string, videoId: string) {

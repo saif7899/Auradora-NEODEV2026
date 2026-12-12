@@ -1,5 +1,5 @@
 import { getArtist, getBanners, getFriends, getTrack, getTracks } from '../api'
-import { playPreview } from '../audio'
+import { play } from '../audio'
 import Avatar from '../components/Avatar'
 import FriendProfile from '../components/FriendProfile'
 import { Change, change } from '../components/Holdings'
@@ -33,7 +33,7 @@ export default function Friends({ openId, onOpen, onSwipe, onArtist }: Props) {
     const ids = friendLikes(friend, getTracks())
     openFriendFeed(friend.id, ids)
     const first = getTrack(ids[0] ?? '')
-    if (first) playPreview(first) // inside the tap, so the browser allows audio
+    if (first) play(first) // inside the tap, so the browser allows audio
     onSwipe()
   }
 

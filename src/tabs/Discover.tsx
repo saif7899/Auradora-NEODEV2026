@@ -1,7 +1,7 @@
-import { ChevronUp, Heart, Play, SlidersHorizontal, X, Bookmark } from 'lucide-react'
+import { ChevronUp, Heart, Pause, Play, SlidersHorizontal, X, Bookmark } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { getArtist, getFriend, getTrack, loadMore } from '../api'
-import { playFull, playPreview, preload } from '../audio'
+import { play, playOrPause, preload } from '../audio'
 import Inspector from '../components/Inspector'
 import Logo from '../components/Logo'
 import SwipeCard, { type CardHandle } from '../components/SwipeCard'
@@ -20,6 +20,7 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
   const friend = getFriend(friendFeed?.friendId ?? '')
   const save = useLibrary((s) => s.save)
   const card = useRef<CardHandle>(null)
+  const playing = usePlayer((s) => s.isPlaying && s.trackId === ids[0])
   const shownAt = useRef(Date.now())
   const track = getTrack(ids[0] ?? '')
 
@@ -28,10 +29,10 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
     preload(ids.slice(1, 3).flatMap((id) => getTrack(id) ?? []))
   }, [ids])
 
-  // No start screen: cue the first preview. If the browser blocks autoplay,
+  // No start screen: cue the first song. If the browser blocks autoplay,
   // audio.ts starts it on the first tap or key press.
   useEffect(() => {
-    if (track && !usePlayer.getState().trackId) playPreview(track)
+    if (track && !usePlayer.getState().trackId) play(track)
   }, [track])
 
   // Fetch more before the feed runs out. The ten seeded songs are never reordered by this.
@@ -58,7 +59,7 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
   const playHead = () => {
     const { feed, friendFeed } = useTaste.getState()
     const next = getTrack((friendFeed?.ids ?? feed)[0] ?? '')
-    if (next) playPreview(next)
+    if (next) play(next)
   }
 
   const leaveFriend = () => {
@@ -75,7 +76,7 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
       else if (e.key === 'ArrowLeft') card.current?.fling('dislike')
       else if (e.key === 'ArrowUp') onArtist(track.artistId)
       else if (e.key === 'ArrowDown') onReact('save')
-      else if (e.key === 'Enter') playFull(track)
+      else if (e.key === 'Enter') playOrPause(track)
       else return
       e.preventDefault()
     }
@@ -114,14 +115,14 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
           handle={card}
           track={track}
           onReact={onReact}
-          onTap={() => playFull(track)}
+          onTap={() => playOrPause(track)}
           onUp={() => onArtist(track.artistId)}
         />
       </div>
       <div className="flex items-center justify-center gap-4">
         <button aria-label="Nope" className={`${round} text-danger`} onClick={() => card.current?.fling('dislike')}><X /></button>
         <button aria-label="Save for later" className={round} onClick={() => onReact('save')}><Bookmark /></button>
-        <button aria-label="Play full song" className="rounded-full bg-brand p-3 text-onaccent active:scale-95" onClick={() => playFull(track)}><Play /></button>
+        <button aria-label={playing ? 'Pause song' : 'Play song'} className="rounded-full bg-brand p-3 text-onaccent active:scale-95" onClick={() => playOrPause(track)}>{playing ? <Pause /> : <Play />}</button>
         <button aria-label="Artist profile" className={round} onClick={() => onArtist(track.artistId)}><ChevronUp /></button>
         <button aria-label="Like" className={`${round} text-gold`} onClick={() => card.current?.fling('like')}><Heart /></button>
       </div>

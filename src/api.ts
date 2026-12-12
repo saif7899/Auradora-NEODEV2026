@@ -32,7 +32,7 @@ const PAGE = 30
 const GENRES = ['Electronic', 'Hip-Hop/Rap', 'Alternative', 'Lo-Fi', 'Pop', 'R&B/Soul', 'House', 'Techno', 'Rock', 'Jazz', 'Ambient', 'Folk']
 const PERIODS = ['month', 'week', 'year', 'allTime']
 // The demo goes on a projector: no unlicensed-looking remixes, no profanity.
-const SKIP_TITLE = /remix|bootleg|flip\b|edit\b|cover\b|mashup|type beat|snippet|\bmix\b|preview|demo\b|fuck|shit|bitch|nigg|sex/i
+const SKIP_TITLE = /remix|remake|bootleg|flip\b|edit\b|cover\b|mashup|type beat|snippet|\bmix\b|preview|demo\b|fuck|shit|bitch|nigg|sex/i
 
 interface AudiusTrack {
   id: string; title: string; genre: string; mood: string | null; duration: number
@@ -101,7 +101,7 @@ async function nextPage(): Promise<string[]> {
       artistId: `a-${t.user.id}`,
       title: t.title.trim(),
       genre: t.genre,
-      mood: t.mood ?? '',
+      mood: t.mood && t.mood !== 'Other' ? t.mood : '',
       artworkUrl: t.artwork!['480x480'],
       previewUrl: null, // the feed plays the first 15 seconds of the stream
       audiusTrackId: t.id,

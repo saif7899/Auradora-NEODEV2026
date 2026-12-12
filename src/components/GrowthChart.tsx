@@ -19,7 +19,7 @@ export default function GrowthChart({ artistId }: { artistId: string }) {
 
   const months = Array.from({ length: HISTORY_MONTHS + skipped + 1 }, (_, i) => i - HISTORY_MONTHS)
   const values = months.map((m) => playsAt(artistId, m))
-  const max = niceMax(Math.max(...values))
+  const max = niceMax(Math.max(...values, 1))
   const x = (i: number) => LEFT + (i / (months.length - 1)) * (W - LEFT - RIGHT)
   const y = (v: number) => TOP + (1 - v / max) * (H - TOP - BOTTOM)
   const when = (month: number) => (month === skipped ? 'Now' : `${skipped - month} mo ago`)

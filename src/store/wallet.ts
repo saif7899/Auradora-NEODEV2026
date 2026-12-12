@@ -48,17 +48,16 @@ export const useWallet = create<Wallet>()(
 /** The one source of play counts: graphs, cards, your gains and your friends' all read it. */
 export function playsAt(artistId: string, month: number): number {
   const artist = getArtist(artistId)
-  // At least 1: a month with no plays must not divide by zero.
-  if (month < 0) return Math.max(artist.history[Math.max(HISTORY_MONTHS + month, 0)], 1)
+  if (month < 0) return artist.history[Math.max(HISTORY_MONTHS + month, 0)]
   const seeded = SEEDED.indexOf(artistId)
   const factor = GROWTH[seeded >= 0 ? seeded : [...artistId].reduce((n, c) => n + c.charCodeAt(0), 0) % GROWTH.length]
-  return Math.max(Math.round(artist.monthlyPlays * factor ** month), 1)
+  return Math.round(artist.monthlyPlays * factor ** month)
 }
 
 export const playsNow = (artistId: string, skipped = useWallet.getState().skipped) => playsAt(artistId, skipped)
 
 /** An investment grows and shrinks in proportion to the artist's plays. */
-export const lotValue = (lot: Lot, skipped: number) => lot.amount * (playsAt(lot.artistId, skipped) / playsAt(lot.artistId, lot.month ?? 0))
+export const lotValue = (lot: Lot, skipped: number) => lot.amount * (playsAt(lot.artistId, skipped) / Math.max(playsAt(lot.artistId, lot.month ?? 0), 1))
 
 export type Holding = Pick<Wallet, 'balance' | 'spent' | 'lots'>
 
