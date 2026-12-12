@@ -4,6 +4,7 @@ import { getTrack } from '../api'
 import { playFull, playPreview, preload } from '../audio'
 import { brand } from '../brand'
 import Inspector from '../components/Inspector'
+import Logo from '../components/Logo'
 import SwipeCard, { type CardHandle } from '../components/SwipeCard'
 import { useLibrary } from '../store/library'
 import { usePlayer } from '../store/player'
@@ -75,7 +76,7 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
   return (
     <div className="mx-auto flex h-full w-full max-w-md flex-col gap-3 p-3">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-accent">{brand.name}</h1>
+        <Logo className="text-xl font-bold text-accent lg:invisible" />
         <button onClick={toggleInspector} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs ${inspectorOn ? 'bg-accent text-black' : 'bg-panel'}`}>
           <SlidersHorizontal size={14} /> Algorithm Inspector
         </button>

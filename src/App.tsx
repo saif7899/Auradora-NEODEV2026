@@ -1,6 +1,6 @@
 import { Compass, Home as HomeIcon, ListMusic, Search as SearchIcon, User } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
-import { brand } from './brand'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import Logo from './components/Logo'
 import MiniPlayer from './components/MiniPlayer'
 import Discover from './tabs/Discover'
 
@@ -9,6 +9,7 @@ const Search = lazy(() => import('./tabs/Search'))
 const Playlists = lazy(() => import('./tabs/Playlists'))
 const Profile = lazy(() => import('./tabs/Profile'))
 const ArtistProfile = lazy(() => import('./tabs/ArtistProfile'))
+const Debug = lazy(() => import('./tabs/Debug'))
 
 const TABS = [
   { id: 'home', label: 'Home', icon: HomeIcon },
@@ -22,6 +23,13 @@ type TabId = (typeof TABS)[number]['id']
 export default function App() {
   const [tab, setTab] = useState<TabId>('discover')
   const [artistId, setArtistId] = useState<string | null>(null)
+
+  const [debug, setDebug] = useState(false)
+  useEffect(() => {
+    const open = () => setDebug(true)
+    window.addEventListener('open-debug', open)
+    return () => window.removeEventListener('open-debug', open)
+  }, [])
 
   return (
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:flex-row-reverse">
@@ -46,7 +54,7 @@ export default function App() {
         <MiniPlayer />
       </main>
       <nav className="flex justify-around border-t border-white/10 bg-panel pb-[env(safe-area-inset-bottom)] lg:w-56 lg:flex-col lg:justify-start lg:gap-1 lg:border-r lg:border-t-0 lg:p-3">
-        <div className="hidden px-3 py-4 text-2xl font-bold text-accent lg:block">{brand.name}</div>
+        <Logo className="hidden px-3 py-4 text-2xl font-bold text-accent lg:block" />
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -58,6 +66,11 @@ export default function App() {
           </button>
         ))}
       </nav>
+      {debug && (
+        <Suspense fallback={null}>
+          <Debug onClose={() => setDebug(false)} />
+        </Suspense>
+      )}
     </div>
   )
 }
