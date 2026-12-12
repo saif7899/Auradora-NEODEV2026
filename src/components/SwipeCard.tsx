@@ -1,6 +1,7 @@
 import { useDrag } from '@use-gesture/react'
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion'
-import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
+import { Music } from 'lucide-react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { getArtist } from '../api'
 import type { Reaction, Track } from '../types'
 
@@ -26,6 +27,7 @@ export default function SwipeCard({ handle, track, onReact, onTap, onUp }: Props
   const held = useRef(false)
   const gone = useRef(false)
   const artist = getArtist(track.artistId)
+  const [art, setArt] = useState<'loading' | 'ready' | 'failed'>('loading')
 
   const fling = (kind: 'like' | 'dislike') => {
     if (gone.current) return
@@ -72,7 +74,14 @@ export default function SwipeCard({ handle, track, onReact, onTap, onUp }: Props
       onPointerCancelCapture={release}
       onContextMenu={(e) => e.preventDefault()} className="absolute inset-0 cursor-grab touch-none select-none">
       <motion.div style={{ x, y, rotate }} className="relative h-full overflow-hidden rounded-3xl bg-panel shadow-2xl">
-        <img src={track.artworkUrl} alt="" draggable={false} className="h-full w-full object-cover" />
+        {art !== 'ready' && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <Music size={64} className={`text-white/20 ${art === 'loading' ? 'animate-pulse' : ''}`} />
+          </div>
+        )}
+        {art !== 'failed' && (
+          <img src={track.artworkUrl} alt="" draggable={false} onLoad={() => setArt('ready')} onError={() => setArt('failed')} className="relative h-full w-full object-cover" />
+        )}
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent p-5 pt-16">
           <div className="line-clamp-2 text-2xl font-bold">{track.title}</div>
           <div className="text-white/80">{artist.name}</div>

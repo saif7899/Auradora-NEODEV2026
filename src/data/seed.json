@@ -450,5 +450,89 @@
       "t-JEEl04z",
       "t-4WpJ7j4"
     ]
-  }
+  },
+  "friends": [
+    {
+      "id": "f-maya",
+      "name": "Maya",
+      "color": "#f472b6",
+      "taste": {
+        "genre": {
+          "Electronic": 8,
+          "Lo-Fi": 2
+        },
+        "mood": {
+          "Excited": 6,
+          "Energizing": 4
+        }
+      },
+      "nowPlaying": "t-4WpJ7j4"
+    },
+    {
+      "id": "f-jordan",
+      "name": "Jordan",
+      "color": "#60a5fa",
+      "taste": {
+        "genre": {
+          "Hip-Hop/Rap": 8
+        },
+        "mood": {
+          "Cool": 5,
+          "Empowering": 3,
+          "Defiant": 1
+        }
+      },
+      "nowPlaying": "t-VQX2pKP"
+    },
+    {
+      "id": "f-priya",
+      "name": "Priya",
+      "color": "#fbbf24",
+      "taste": {
+        "genre": {
+          "Lo-Fi": 8,
+          "Electronic": 1
+        },
+        "mood": {
+          "Peaceful": 6,
+          "Easygoing": 4
+        }
+      },
+      "nowPlaying": "t-vjbjdNV"
+    },
+    {
+      "id": "f-theo",
+      "name": "Theo",
+      "color": "#a78bfa",
+      "taste": {
+        "genre": {
+          "Alternative": 8,
+          "Hip-Hop/Rap": 1
+        },
+        "mood": {
+          "Defiant": 5,
+          "Romantic": 4
+        }
+      },
+      "nowPlaying": "t-RRzwXWR"
+    },
+    {
+      "id": "f-sam",
+      "name": "Sam",
+      "color": "#34d399",
+      "taste": {
+        "genre": {
+          "Electronic": 4,
+          "Hip-Hop/Rap": 4,
+          "Alternative": 2
+        },
+        "mood": {
+          "Energizing": 3,
+          "Cool": 3,
+          "Excited": 2
+        }
+      },
+      "nowPlaying": "t-5qQ9x6"
+    }
+  ]
 }

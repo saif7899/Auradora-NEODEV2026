@@ -25,6 +25,22 @@ MOODS = {"Electronic": "Energizing", "Hip-Hop/Rap": "Gritty", "Alternative": "Me
 # (staked, entry listeners): at 4.2K listeners the user's 100 ranks 6th, after +100K 3rd.
 BACKERS = [("nova", 200, 500), ("kestrel", 80, 1000), ("juno", 70, 1000), ("orbit", 60, 500), ("mothlamp", 50, 600)]
 
+# (id, name, avatar colour, genre weights, mood weights)
+FRIENDS = [
+    ("f-maya", "Maya", "#f472b6", {"Electronic": 8, "Lo-Fi": 2}, {"Excited": 6, "Energizing": 4}),
+    ("f-jordan", "Jordan", "#60a5fa", {"Hip-Hop/Rap": 8}, {"Cool": 5, "Empowering": 3, "Defiant": 1}),
+    ("f-priya", "Priya", "#fbbf24", {"Lo-Fi": 8, "Electronic": 1}, {"Peaceful": 6, "Easygoing": 4}),
+    ("f-theo", "Theo", "#a78bfa", {"Alternative": 8, "Hip-Hop/Rap": 1}, {"Defiant": 5, "Romantic": 4}),
+    ("f-sam", "Sam", "#34d399", {"Electronic": 4, "Hip-Hop/Rap": 4, "Alternative": 2}, {"Energizing": 3, "Cool": 3, "Excited": 2}),
+]
+
+
+def friend(spec, tracks):
+    """Now playing is the track that scores highest on the friend's taste."""
+    friend_id, name, color, genre, mood = spec
+    best = max(tracks, key=lambda t: genre.get(t["genre"], 0) + mood.get(t["mood"], 0))
+    return {"id": friend_id, "name": name, "color": color, "taste": {"genre": genre, "mood": mood}, "nowPlaying": best["id"]}
+
 
 def request(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": "pulse-seed/0.1", **(headers or {})})
@@ -186,6 +202,7 @@ def main():
     seed = {
         "artists": artists,
         "tracks": tracks,
+        "friends": [friend(f, tracks) for f in FRIENDS],
         "quests": [
             {"id": "q-react", "title": "React to 3 tracks", "event": "react", "target": 3, "rewardTokens": 50},
             {"id": "q-back", "title": "Back an underground artist", "event": "stakeUnderground", "target": 1, "rewardTokens": 50},

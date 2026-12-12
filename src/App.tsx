@@ -1,12 +1,15 @@
-import { Compass, Home as HomeIcon, ListMusic, Search as SearchIcon, User } from 'lucide-react'
+import { Compass, Home as HomeIcon, Search as SearchIcon, User, Users } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import Logo from './components/Logo'
 import MiniPlayer from './components/MiniPlayer'
+import { Loading } from './components/States'
+import Toast from './components/Toast'
+import { initIntegrations } from './integrations'
 import Discover from './tabs/Discover'
 
 const Home = lazy(() => import('./tabs/Home'))
 const Search = lazy(() => import('./tabs/Search'))
-const Playlists = lazy(() => import('./tabs/Playlists'))
+const Friends = lazy(() => import('./tabs/Friends'))
 const Profile = lazy(() => import('./tabs/Profile'))
 const ArtistProfile = lazy(() => import('./tabs/ArtistProfile'))
 const Debug = lazy(() => import('./tabs/Debug'))
@@ -15,7 +18,7 @@ const TABS = [
   { id: 'home', label: 'Home', icon: HomeIcon },
   { id: 'discover', label: 'Discover', icon: Compass },
   { id: 'search', label: 'Search', icon: SearchIcon },
-  { id: 'playlists', label: 'Playlists', icon: ListMusic },
+  { id: 'friends', label: 'Friends', icon: Users },
   { id: 'profile', label: 'Profile', icon: User },
 ] as const
 type TabId = (typeof TABS)[number]['id']
@@ -25,6 +28,7 @@ export default function App() {
   const [artistId, setArtistId] = useState<string | null>(null)
 
   const [debug, setDebug] = useState(false)
+  useEffect(initIntegrations, [])
   useEffect(() => {
     const open = () => setDebug(true)
     window.addEventListener('open-debug', open)
@@ -35,17 +39,17 @@ export default function App() {
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:flex-row-reverse">
       <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <Suspense fallback={null}>
+          <Suspense fallback={<Loading />}>
             {artistId ? (
               <ArtistProfile artistId={artistId} onBack={() => setArtistId(null)} />
             ) : tab === 'discover' ? (
               <Discover onArtist={setArtistId} />
             ) : tab === 'home' ? (
-              <Home />
+              <Home onDiscover={() => setTab('discover')} />
             ) : tab === 'search' ? (
-              <Search />
-            ) : tab === 'playlists' ? (
-              <Playlists />
+              <Search onDiscover={() => setTab('discover')} />
+            ) : tab === 'friends' ? (
+              <Friends onSwipe={() => setTab('discover')} />
             ) : (
               <Profile />
             )}
@@ -66,6 +70,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      <Toast />
       {debug && (
         <Suspense fallback={null}>
           <Debug onClose={() => setDebug(false)} />

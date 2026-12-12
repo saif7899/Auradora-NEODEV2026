@@ -3,12 +3,18 @@ import { MediaSession } from '@capgo/capacitor-media-session'
 import { fullUrl, getArtist, getTrack, previewUrl } from './api'
 import { brand } from './brand'
 import { usePlayer } from './store/player'
+import { useTaste } from './store/taste'
+import { showToast } from './store/toast'
 import type { Track } from './types'
 
 const PREVIEW_SEC = 15
+const STALL_MS = 10_000
+const MAX_FAILURES = 3
 const el = new Audio()
 const preloaded = new Map<string, HTMLAudioElement>()
 const set = usePlayer.setState
+let failures = 0 // in a row, so a dead network doesn't skip through the whole feed
+let stall: number | undefined
 
 function load(track: Track, mode: 'full' | 'preview') {
   const full = fullUrl(track)
@@ -16,7 +22,48 @@ function load(track: Track, mode: 'full' | 'preview') {
   el.src = actual === 'full' ? full! : previewUrl(track)
   set({ trackId: track.id, mode: actual, position: 0, duration: 0 })
   setMetadata(track)
-  void el.play().catch(() => {}) // interrupted by the next load, or blocked
+  start()
+}
+
+function start() {
+  clearTimeout(stall)
+  set({ loading: true })
+  // A connection that hangs never raises an error, so give up after a while.
+  stall = window.setTimeout(() => { if (el.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) fail() }, STALL_MS)
+  void el.play().catch((e: Error) => {
+    if (e.name !== 'NotAllowedError') return // interrupted by the next load, or reported by 'error'
+    settle() // autoplay was blocked: nothing is wrong with the file
+  })
+}
+
+function settle() {
+  clearTimeout(stall)
+  set({ loading: false })
+}
+
+function fail() {
+  settle()
+  const { trackId, queue } = usePlayer.getState()
+  const track = getTrack(trackId ?? '')
+  if (!track) return
+  if (++failures >= MAX_FAILURES) {
+    el.pause()
+    return showToast({ tone: 'error', text: "Audio isn't loading", detail: 'Check your connection, then press play.' })
+  }
+  showToast({ tone: 'error', text: `Couldn't play ${track.title}`, detail: 'Skipping to the next song.' })
+  const { feed, friendFeed, skip } = useTaste.getState()
+  // The feed plays one card at a time, so skipping a card means moving the feed on.
+  if (queue.length === 1 && (friendFeed?.ids ?? feed)[0] === track.id) {
+    skip(track.id)
+    const state = useTaste.getState()
+    const next = getTrack((state.friendFeed?.ids ?? state.feed)[0] ?? '')
+    if (next) playPreview(next)
+  } else step(1)
+}
+
+function pause() {
+  settle()
+  el.pause()
 }
 
 export function playPreview(track: Track) {
@@ -30,8 +77,10 @@ export function playFull(track: Track, queue: string[] = [track.id]) {
 }
 
 export function toggle() {
-  if (el.paused) void el.play().catch(() => {})
-  else el.pause()
+  if (!el.paused) return pause()
+  failures = 0
+  if (el.error || el.readyState === HTMLMediaElement.HAVE_NOTHING) el.load() // try the file again
+  start()
 }
 
 export function step(delta: 1 | -1) {
@@ -84,7 +133,16 @@ function setPlaying(isPlaying: boolean) {
 }
 
 el.addEventListener('play', () => setPlaying(true))
-el.addEventListener('pause', () => setPlaying(false))
+el.addEventListener('playing', () => {
+  failures = 0
+  settle()
+})
+el.addEventListener('waiting', () => set({ loading: true }))
+el.addEventListener('error', fail)
+el.addEventListener('pause', () => {
+  set({ loading: false })
+  setPlaying(false)
+})
 el.addEventListener('durationchange', syncPosition)
 el.addEventListener('seeked', syncPosition)
 el.addEventListener('ended', () => step(1))
@@ -96,7 +154,7 @@ el.addEventListener('timeupdate', () => {
 // Explicit play and pause: a stale lock-screen button must not invert the state.
 const actions = {
   play: () => void el.play().catch(() => {}),
-  pause: () => el.pause(),
+  pause,
   nexttrack: () => step(1),
   previoustrack: () => step(-1),
 } as const

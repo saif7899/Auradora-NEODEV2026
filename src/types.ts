@@ -8,4 +8,8 @@ export interface Track {
   artworkUrl: string; previewUrl: string | null; audiusTrackId: string | null; durationSec: number
 }
 export interface Merch { id: string; artistId: string; title: string; imageUrl: string; priceTokens: number }
+export interface Friend {
+  id: string; name: string; color: string; nowPlaying: string
+  taste: { genre: Record<string, number>; mood: Record<string, number> }
+}
 export type Reaction = 'like' | 'dislike' | 'save'

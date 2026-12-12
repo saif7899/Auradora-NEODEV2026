@@ -1,50 +1,58 @@
 import { ChevronUp, Heart, Play, SlidersHorizontal, X, Bookmark } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { getTrack } from '../api'
+import { useEffect, useRef } from 'react'
+import { getArtist, getFriend, getTrack } from '../api'
 import { playFull, playPreview, preload } from '../audio'
 import { brand } from '../brand'
 import Inspector from '../components/Inspector'
 import Logo from '../components/Logo'
 import SwipeCard, { type CardHandle } from '../components/SwipeCard'
+import { addSong } from '../integrations'
 import { useLibrary } from '../store/library'
 import { usePlayer } from '../store/player'
 import { useTaste } from '../store/taste'
+import { showToast } from '../store/toast'
 import type { Reaction } from '../types'
 
 export default function Discover({ onArtist }: { onArtist: (id: string) => void }) {
-  const { feed, inspectorOn, react, restart, toggleInspector } = useTaste()
+  const { feed, friendFeed, inspectorOn, react, restart, closeFriendFeed, toggleInspector } = useTaste()
+  const ids = friendFeed?.ids ?? feed
+  const friend = getFriend(friendFeed?.friendId ?? '')
   const save = useLibrary((s) => s.save)
   const started = usePlayer((s) => s.trackId !== null)
-  const [toast, setToast] = useState('')
   const card = useRef<CardHandle>(null)
   const shownAt = useRef(Date.now())
-  const track = getTrack(feed[0] ?? '')
+  const track = getTrack(ids[0] ?? '')
 
   useEffect(() => {
     shownAt.current = Date.now()
-    preload(feed.slice(1, 3).flatMap((id) => getTrack(id) ?? []))
-  }, [feed])
-
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(''), 1500)
-    return () => clearTimeout(t)
-  }, [toast])
+    preload(ids.slice(1, 3).flatMap((id) => getTrack(id) ?? []))
+  }, [ids])
 
   // A new seed can drop ids that an old persisted feed still holds.
   useEffect(() => {
-    if (feed.length && !track) restart()
-  }, [feed, track, restart])
+    if (ids.length && !track) restart()
+  }, [ids, track, restart])
 
   const onReact = (kind: Reaction) => {
     if (!track) return
     if (kind === 'save') {
       save(track.id)
-      setToast('Saved for later')
+      showToast({ text: 'Saved for later' })
     }
+    if (kind === 'like') void addSong({ id: track.id, title: track.title, artist: getArtist(track.artistId).name })
     react(track, kind, Date.now() - shownAt.current < 3000)
-    const next = getTrack(useTaste.getState().feed[0] ?? '')
+    playHead()
+  }
+
+  const playHead = () => {
+    const { feed, friendFeed } = useTaste.getState()
+    const next = getTrack((friendFeed?.ids ?? feed)[0] ?? '')
     if (next) playPreview(next)
+  }
+
+  const leaveFriend = () => {
+    closeFriendFeed()
+    playHead()
   }
 
   useEffect(() => {
@@ -66,8 +74,8 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
   if (!track) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
-        <p>You're all caught up.</p>
-        <button onClick={restart} className="rounded-full bg-accent px-5 py-2 font-medium text-black">Start over</button>
+        <p>{friend ? `That's all of ${friend.name}'s picks.` : "You're all caught up."}</p>
+        <button onClick={friend ? leaveFriend : restart} className="rounded-full bg-accent px-5 py-2 font-medium text-black">{friend ? 'Back to your feed' : 'Start over'}</button>
       </div>
     )
   }
@@ -81,6 +89,12 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
           <SlidersHorizontal size={14} /> Algorithm Inspector
         </button>
       </div>
+      {friend && (
+        <div className="flex items-center justify-between rounded-full bg-panel py-1 pl-4 pr-1 text-sm">
+          <span>Swiping <b style={{ color: friend.color }}>{friend.name}'s</b> picks</span>
+          <button onClick={leaveFriend} className="rounded-full bg-white/10 px-3 py-1 text-xs">Exit</button>
+        </div>
+      )}
       {inspectorOn && <Inspector track={track} />}
       <div className="relative min-h-[220px] flex-1">
         <SwipeCard
@@ -91,7 +105,6 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
           onTap={() => playFull(track)}
           onUp={() => onArtist(track.artistId)}
         />
-        {toast && <div className="pointer-events-none absolute inset-x-0 top-4 mx-auto w-fit rounded-full bg-accent px-4 py-1 text-sm font-medium text-black">{toast}</div>}
       </div>
       <div className="flex items-center justify-center gap-4">
         <button aria-label="Nope" className={`${round} text-rose-500`} onClick={() => card.current?.fling('dislike')}><X /></button>

@@ -1,10 +1,10 @@
-import { Pause, Play } from 'lucide-react'
+import { Loader2, Pause, Play } from 'lucide-react'
 import { getArtist, getTrack } from '../api'
 import { toggle } from '../audio'
 import { usePlayer } from '../store/player'
 
 export default function MiniPlayer() {
-  const { trackId, isPlaying, mode, position, duration } = usePlayer()
+  const { trackId, isPlaying, loading, mode, position, duration } = usePlayer()
   const track = getTrack(trackId ?? '')
   if (!track) return null
   const progress = mode === 'full' && duration ? (position / duration) * 100 : (position / 15) * 100
@@ -22,7 +22,7 @@ export default function MiniPlayer() {
           {mode === 'full' ? 'Full' : 'Preview'}
         </span>
         <button onClick={toggle} aria-label={isPlaying ? 'Pause' : 'Play'} className="p-2">
-          {isPlaying ? <Pause size={22} /> : <Play size={22} />}
+          {loading ? <Loader2 size={22} className="animate-spin" /> : isPlaying ? <Pause size={22} /> : <Play size={22} />}
         </button>
       </div>
     </div>
