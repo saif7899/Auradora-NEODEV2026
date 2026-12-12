@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { DEMO_DEFAULT } from '../integrations/mock'
-import type { Playlist } from '../integrations/types'
+import type { Candidate, Playlist } from '../integrations/types'
 
 export type ServiceId = 'youtube' | 'mock'
 
@@ -22,6 +22,7 @@ export interface FailedSong {
   title: string
   artist: string
   reason: string
+  candidates?: Candidate[]
 }
 
 interface Connections {
@@ -32,6 +33,8 @@ interface Connections {
   defaults: { youtube: Playlist | null; mock: Playlist }
   added: AddedSong[]
   failed: FailedSong[]
+  /** Track whose video the user is choosing. */
+  picking: string | null
 }
 
 export const useConnections = create<Connections>()(
@@ -43,6 +46,7 @@ export const useConnections = create<Connections>()(
       defaults: { youtube: null, mock: DEMO_DEFAULT },
       added: [],
       failed: [],
+      picking: null,
     }),
     { name: 'audora-connections', version: 1 },
   ),

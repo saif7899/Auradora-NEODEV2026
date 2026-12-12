@@ -1,0 +1,67 @@
+import { X } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { addSong } from '../integrations'
+import { videoIdFrom } from '../integrations/youtube'
+import { useConnections } from '../store/connections'
+
+/** Shown when the app isn't sure which video is the song: you decide, nothing is guessed. */
+export default function VideoPicker() {
+  const song = useConnections((s) => s.failed.find((f) => f.trackId === s.picking))
+  const [link, setLink] = useState('')
+  const [error, setError] = useState('')
+  if (!song) return null
+
+  const close = () => {
+    setLink('')
+    setError('')
+    useConnections.setState({ picking: null })
+  }
+  const add = (videoId: string, videoTitle: string) => {
+    close()
+    void addSong({ id: song.trackId, title: song.title, artist: song.artist, video: { id: videoId, title: videoTitle } })
+  }
+  const paste = (e: FormEvent) => {
+    e.preventDefault()
+    const id = videoIdFrom(link)
+    if (id) add(id, 'Video you picked')
+    else setError("That doesn't look like a YouTube link.")
+  }
+  const query = encodeURIComponent(`${song.title} ${song.artist}`)
+
+  return (
+    <div role="dialog" aria-label="Choose a video" className="fixed inset-0 z-30 flex items-end justify-center bg-black/70 lg:items-center">
+      <div className="max-h-[85%] w-full max-w-md space-y-3 overflow-y-auto rounded-t-3xl bg-panel p-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:rounded-3xl">
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold">Which one is it?</h2>
+            <p className="truncate text-sm text-white/50">{song.title} · {song.artist}</p>
+          </div>
+          <button onClick={close} aria-label="Close" className="p-1"><X size={20} /></button>
+        </div>
+
+        {song.candidates?.length === 0 && <p className="text-sm text-white/50">YouTube's search found nothing for this one.</p>}
+        {song.candidates?.map((v) => (
+          <div key={v.id} className="flex items-center gap-3 rounded-xl bg-white/5 p-2">
+            <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" aria-label={`Watch ${v.title}`} className="shrink-0">
+              <img src={`https://i.ytimg.com/vi/${v.id}/default.jpg`} alt="" className="h-12 w-16 rounded object-cover" />
+            </a>
+            <div className="min-w-0 flex-1">
+              <div className="line-clamp-2 text-sm">{v.title}</div>
+              <div className="truncate text-xs text-white/50">{v.channel}</div>
+            </div>
+            <button onClick={() => add(v.id, v.title)} className="bg-brand shrink-0 rounded-full px-3 py-1 text-sm font-medium text-black">Add</button>
+          </div>
+        ))}
+
+        <p className="text-sm text-white/50">
+          Not here? <a href={`https://www.youtube.com/results?search_query=${query}`} target="_blank" rel="noreferrer" className="text-accent underline">Find it on YouTube</a> and paste the link.
+        </p>
+        <form onSubmit={paste} className="flex gap-2">
+          <input value={link} onChange={(e) => { setLink(e.target.value); setError('') }} placeholder="https://youtu.be/…" className="min-w-0 flex-1 rounded-xl bg-white/5 px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-accent" />
+          <button disabled={!link.trim()} className="bg-brand rounded-xl px-4 text-sm font-medium text-black disabled:opacity-50">Add</button>
+        </form>
+        {error && <p className="text-xs text-rose-400">{error}</p>}
+      </div>
+    </div>
+  )
+}

@@ -4,6 +4,7 @@ import Logo from './components/Logo'
 import MiniPlayer from './components/MiniPlayer'
 import { Loading } from './components/States'
 import Toast from './components/Toast'
+import VideoPicker from './components/VideoPicker'
 import { initIntegrations } from './integrations'
 import { grantMonthly } from './store/wallet'
 import Discover from './tabs/Discover'
@@ -65,6 +66,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      <VideoPicker />
       <Toast />
       {debug && (
         <Suspense fallback={null}>

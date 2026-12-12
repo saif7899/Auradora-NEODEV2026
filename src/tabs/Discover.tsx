@@ -58,7 +58,8 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
   useEffect(() => {
     if (!started || !track) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat) return
+      // Keys belong to an open dialog, not to the card behind it.
+      if (e.repeat || document.querySelector('[role=dialog]')) return
       if (e.key === 'ArrowRight') card.current?.fling('like')
       else if (e.key === 'ArrowLeft') card.current?.fling('dislike')
       else if (e.key === 'ArrowUp') onArtist(track.artistId)

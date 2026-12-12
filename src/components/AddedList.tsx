@@ -15,7 +15,12 @@ export default function AddedList() {
             <div className="truncate font-medium">{f.title}</div>
             <div className="text-xs text-rose-300">Couldn't add it: {f.reason}</div>
           </div>
-          <button onClick={() => void addSong({ id: f.trackId, title: f.title, artist: f.artist })} className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-sm">Retry</button>
+          <button
+            onClick={() => f.candidates ? useConnections.setState({ picking: f.trackId }) : void addSong({ id: f.trackId, title: f.title, artist: f.artist })}
+            className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-sm"
+          >
+            {f.candidates ? 'Choose video' : 'Retry'}
+          </button>
         </div>
       ))}
       {added.length === 0 && failed.length === 0 && <p className="text-sm text-white/50">Swipe right on a song and it shows up here.</p>}

@@ -6,7 +6,7 @@ import { useConnections, type ServiceId } from '../store/connections'
 import { showToast } from '../store/toast'
 import { listenersNow } from '../store/wallet'
 import { mock } from './mock'
-import type { IntegrationError, Playlist, SongRef } from './types'
+import type { Candidate, IntegrationError, Playlist, SongRef } from './types'
 import { hasToken, loadGoogle, youtube } from './youtube'
 
 /** Google blocks OAuth in embedded WebViews, so the app is always in demo mode. */
@@ -57,9 +57,9 @@ export function handleError(e: unknown): string {
 
 const clearFailed = (trackId: string) => useConnections.setState((s) => ({ failed: s.failed.filter((f) => f.trackId !== trackId) }))
 
-function markFailed(song: SongRef, reason: string) {
+function markFailed(song: SongRef, reason: string, candidates?: Candidate[]) {
   clearFailed(song.id)
-  useConnections.setState((s) => ({ failed: [{ trackId: song.id, title: song.title, artist: song.artist, reason }, ...s.failed] }))
+  useConnections.setState((s) => ({ failed: [{ trackId: song.id, title: song.title, artist: song.artist, reason, candidates }, ...s.failed] }))
 }
 
 export async function addSong(song: SongRef): Promise<void> {
@@ -97,7 +97,16 @@ export async function addSong(song: SongRef): Promise<void> {
     await addSong(song)
     return showToast({ tone: 'error', text: 'YouTube daily quota is used up', detail: 'Switched to demo mode. This song is saved there.' })
   }
-  markFailed(song, result.reason)
+  const candidates = 'candidates' in result ? result.candidates : undefined
+  markFailed(song, result.reason, candidates)
+  if (candidates) {
+    return showToast({
+      tone: 'error',
+      text: "Couldn't add it yet",
+      detail: result.reason,
+      action: { label: 'Choose video', run: () => useConnections.setState({ picking: song.id }) },
+    })
+  }
   if (result.code === 'auth') {
     useConnections.setState({ expired: true })
     return showToast({

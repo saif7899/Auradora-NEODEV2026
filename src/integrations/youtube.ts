@@ -1,6 +1,6 @@
 // YouTube Data API v3 from the browser: Google Identity Services token flow, no backend.
 // Quota per day: search.list has its own 100 calls; inserts cost 50 of 10,000 units, lists cost 1.
-import { IntegrationError, type MusicService, type Playlist, type SongRef } from './types'
+import { IntegrationError, type Candidate, type MusicService, type Playlist, type SongRef, type Video } from './types'
 
 const SCOPE = 'https://www.googleapis.com/auth/youtube'
 const API = 'https://www.googleapis.com/youtube/v3'
@@ -119,7 +119,7 @@ const decode = (s: string) => new DOMParser().parseFromString(s, 'text/html').do
 
 /** The video title must name the song, and the title or channel must name the artist. */
 export function isMatch(track: SongRef, videoTitle: string, channel: string): boolean {
-  const song = squash(track.title.replace(/[([].*?[)\]]/g, ' ').split(/\s(?:feat\.?|ft\.?)\s|\s-\s/i)[0]) || squash(track.title)
+  const song = squash(track.title.replace(/[([].*?[)\]]/g, ' ').split(/\s(?:feat\.?|ft\.?)\s|\s-\s|\|/i)[0]) || squash(track.title)
   const artists = track.artist.split(/\s*(?:,|&|\sx\s|\sfeat\.?\s|\sft\.?\s)\s*/i).map(squash).filter(Boolean)
   const title = squash(videoTitle)
   const who = title + ' ' + squash(channel)
@@ -128,7 +128,11 @@ export function isMatch(track: SongRef, videoTitle: string, channel: string): bo
   return !altered && title.includes(song) && artists.some((a) => who.includes(a))
 }
 
-interface Video { id: string; title: string }
+const keyOf = (track: SongRef) => `${squash(track.title)}|${squash(track.artist)}`
+
+/** The video id in a watch, share, shorts or YouTube Music link. */
+export const videoIdFrom = (link: string) =>
+  link.trim().match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/)?.[1] ?? null
 
 function videoCache(): Record<string, Video> {
   try {
@@ -138,19 +142,31 @@ function videoCache(): Record<string, Video> {
   }
 }
 
-async function findVideo(track: SongRef): Promise<Video | null> {
-  const key = `${squash(track.title)}|${squash(track.artist)}`
-  const cached = videoCache()[key]
-  if (cached) return cached
+const remember = (track: SongRef, video: Video) =>
+  localStorage.setItem(VIDEO_CACHE_KEY, JSON.stringify({ ...videoCache(), [keyOf(track)]: video }))
 
+async function search(q: string): Promise<Candidate[]> {
   const { items } = await call<{ items: { id: { videoId: string }; snippet: { title: string; channelTitle: string } }[] }>('search', {
-    part: 'snippet', type: 'video', maxResults: '5', q: `${track.title} ${track.artist} official audio`,
+    part: 'snippet', type: 'video', maxResults: '8', q,
   })
-  const hit = items.find((i) => isMatch(track, decode(i.snippet.title), decode(i.snippet.channelTitle)))
-  if (!hit) return null
-  const video = { id: hit.id.videoId, title: decode(hit.snippet.title) }
-  localStorage.setItem(VIDEO_CACHE_KEY, JSON.stringify({ ...videoCache(), [key]: video }))
-  return video
+  return items.map((i) => ({ id: i.id.videoId, title: decode(i.snippet.title), channel: decode(i.snippet.channelTitle) }))
+}
+
+/** A sure match, or else what the user can choose from. */
+async function findVideo(track: SongRef): Promise<{ video: Video } | { candidates: Candidate[] }> {
+  if (track.video) return { video: track.video }
+  const cached = videoCache()[keyOf(track)]
+  if (cached) return { video: cached }
+
+  const seen = new Map<string, Candidate>()
+  // Small artists rarely label uploads "official audio", so also try without it. Each try is one of 100 daily searches.
+  for (const q of [`${track.title} ${track.artist} official audio`, `${track.title} ${track.artist}`]) {
+    const results = await search(q)
+    const hit = results.find((v) => isMatch(track, v.title, v.channel))
+    if (hit) return { video: { id: hit.id, title: hit.title } }
+    for (const v of results) seen.set(v.id, v)
+  }
+  return { candidates: [...seen.values()].slice(0, 6) }
 }
 
 async function insert(playlistId: string, videoId: string) {
@@ -210,10 +226,12 @@ export const youtube: MusicService = {
     // One at a time: parallel inserts into a playlist fail.
     const run = queue.then(async () => {
       try {
-        const video = await findVideo(track)
-        if (!video) return { ok: false as const, reason: 'No matching video on YouTube.' }
-        await insert(playlistId, video.id)
-        return { ok: true as const, matchedTitle: video.title }
+        const found = await findVideo(track)
+        if ('candidates' in found) return { ok: false as const, reason: "Not sure which video it is.", candidates: found.candidates }
+        await insert(playlistId, found.video.id)
+        // Only once it's in the playlist: a mistyped link must not stick.
+        remember(track, found.video)
+        return { ok: true as const, matchedTitle: found.video.title }
       } catch (e) {
         const { message, code } = e as IntegrationError
         return { ok: false as const, reason: message, code }

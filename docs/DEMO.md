@@ -50,7 +50,7 @@ If there's time, refresh the YouTube tab to show all three songs, or open **Dex*
 ## Before the day
 
 - [ ] Run the whole script with real sign-in, on the screen you'll present on. All three right swipes must say "Added to …". This also saves the video matches in that browser, even through "Reset demo", so later runs barely use the 100-searches-a-day limit.
-- [ ] If a song says "Couldn't add it", change the script. Don't hope it works on stage.
+- [ ] If a song says "Couldn't add it yet", tap **Choose video** and pick it (or paste its link). The app remembers, so it adds by itself from then on, even after "Reset demo".
 - [ ] Check that "Open in YouTube" opens in the demo account. The playlist is private.
 - [ ] Say "skip a month" is a demo control: listener growth is simulated.
 - [ ] Record a backup video of a clean run.
@@ -62,7 +62,8 @@ If there's time, refresh the YouTube tab to show all three songs, or open **Dex*
 | Sign-in fails | The app stays in demo mode: skip the playlist name and YouTube steps. Swipes say "Added to Underground Finds" and appear under Profile → Added. |
 | "Google sign-in expired" | Tap **Reconnect** on the message. It retries the song. |
 | "YouTube daily quota is used up" | The app switches to demo mode by itself. Carry on. |
-| "Couldn't add it" | Say "We never add the wrong song" and move on. The song is listed under Profile → Added with a **Retry** button. |
+| "Couldn't add it yet" | Say "We never guess", tap **Choose video**, and pick it. Or move on: it waits under Profile → Added. |
+| "Couldn't add it" | Move on. The song is listed under Profile → Added with a **Retry** button. |
 | "Couldn't play … Skipping" | The app moves on by itself. Card order now differs from the script, so follow the screen. |
 | Venue network is down | Play the backup video. |
 
