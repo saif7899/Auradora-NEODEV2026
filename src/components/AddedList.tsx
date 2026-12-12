@@ -13,24 +13,24 @@ export default function AddedList() {
         <div key={f.trackId} className="flex items-center gap-3 rounded-xl border border-rose-400/50 bg-rose-400/10 p-3">
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">{f.title}</div>
-            <div className="text-xs text-rose-300">Couldn't add it: {f.reason}</div>
+            <div className="text-xs text-rose-700">Couldn't add it: {f.reason}</div>
           </div>
           <button
             onClick={() => f.candidates ? useConnections.setState({ picking: f.trackId }) : void addSong({ id: f.trackId, title: f.title, artist: f.artist })}
-            className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-sm"
+            className="shrink-0 rounded-full bg-fg/10 px-3 py-1 text-sm"
           >
             {f.candidates ? 'Choose video' : 'Retry'}
           </button>
         </div>
       ))}
-      {added.length === 0 && failed.length === 0 && <p className="text-sm text-white/65">Swipe right on a song and it shows up here.</p>}
+      {added.length === 0 && failed.length === 0 && <p className="text-sm text-fg/70">Swipe right on a song and it shows up here.</p>}
       {added.map((a) => (
         <div key={`${a.service}-${a.playlist.id}-${a.trackId}`} className="rounded-xl bg-panel p-3">
           <div className="truncate font-medium">{a.title}</div>
-          <div className="truncate text-xs text-white/65">{a.artist} · {a.playlist.name}{a.service === 'mock' && ' (demo)'}</div>
-          {a.matchedTitle && <div className="truncate text-xs text-white/60">Matched: {a.matchedTitle}</div>}
+          <div className="truncate text-xs text-fg/70">{a.artist} · {a.playlist.name}{a.service === 'mock' && ' (demo)'}</div>
+          {a.matchedTitle && <div className="truncate text-xs text-fg/70">Matched: {a.matchedTitle}</div>}
           {a.service === 'youtube' && (
-            <a href={youtube.playlistUrl(a.playlist.id)} target="_blank" rel="noreferrer" className="text-xs text-accent underline">Open in YouTube</a>
+            <a href={youtube.playlistUrl(a.playlist.id)} target="_blank" rel="noreferrer" className="text-xs text-gold underline">Open in YouTube</a>
           )}
         </div>
       ))}

@@ -7,12 +7,12 @@ function Weights({ title, map, label = (k: string) => k }: { title: string; map:
   const rows = Object.entries(map).sort((a, b) => b[1] - a[1])
   return (
     <div>
-      <div className="text-xs font-semibold text-white/65">{title}</div>
-      {rows.length === 0 && <div className="text-white/60">no signal yet</div>}
+      <div className="text-xs font-semibold text-fg/70">{title}</div>
+      {rows.length === 0 && <div className="text-fg/70">no signal yet</div>}
       {rows.map(([k, v]) => (
         <div key={k} className="flex justify-between gap-2">
           <span className="truncate">{label(k)}</span>
-          <span className={v < 0 ? 'text-rose-400' : 'text-accent'}>{v > 0 ? '+' : ''}{v}</span>
+          <span className={v < 0 ? 'text-rose-700' : 'text-gold'}>{v > 0 ? '+' : ''}{v}</span>
         </div>
       ))}
     </div>
@@ -25,9 +25,9 @@ export default function Inspector({ track }: { track: Track }) {
   return (
     <div className="max-h-48 space-y-2 overflow-y-auto rounded-2xl border border-accent/30 bg-panel p-3 text-sm">
       <div className="font-mono text-xs">
-        This card: genre {s.genre} + mood {s.mood} + artist {s.artist} + underground {s.bonus} = <b className="text-accent">{s.total}</b>
+        This card: genre {s.genre} + mood {s.mood} + artist {s.artist} + underground {s.bonus} = <b className="text-gold">{s.total}</b>
       </div>
-      {!s.bonus && <div className="text-xs text-white/60">+{UNDERGROUND_BONUS} applies under 10,000 listeners.</div>}
+      {!s.bonus && <div className="text-xs text-fg/70">+{UNDERGROUND_BONUS} applies under 10,000 listeners.</div>}
       <div className="grid grid-cols-3 gap-3">
         <Weights title="Genre" map={genre} />
         <Weights title="Mood" map={mood} />

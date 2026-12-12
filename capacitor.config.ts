@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.audora.app',
   appName: 'Audora',
   webDir: 'dist',
-  plugins: { SystemBars: { style: 'DARK' } }, // light status bar icons on our dark UI
+  plugins: { SystemBars: { style: 'LIGHT' } }, // dark status bar icons on our white UI
 };
 
 export default config;

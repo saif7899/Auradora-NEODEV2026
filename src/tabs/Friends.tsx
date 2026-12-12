@@ -43,7 +43,7 @@ export default function Friends({ openId, onOpen, onSwipe, onArtist }: Props) {
   return (
     <div className="mx-auto max-w-md space-y-3 p-4">
       <h1 className="text-2xl font-bold">Friends</h1>
-      {friends[0]?.match === null && <p className="text-sm text-white/65">Swipe a few songs to see your taste match.</p>}
+      {friends[0]?.match === null && <p className="text-sm text-fg/70">Swipe a few songs to see your taste match.</p>}
       {friends.map(({ friend, match }) => {
         const track = getTrack(friend.nowPlaying)
         if (!track) return null
@@ -56,22 +56,22 @@ export default function Friends({ openId, onOpen, onSwipe, onArtist }: Props) {
             <button onClick={() => onOpen(friend.id)} aria-label={`${friend.name}'s profile`} className="flex w-full items-center gap-3 text-left">
               <Avatar friend={friend} className="h-10 w-10" />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center font-semibold">{friend.name}<ChevronRight size={16} className="text-white/60" /></div>
-                <div className="truncate text-xs text-white/65">
+                <div className="flex items-center font-semibold">{friend.name}<ChevronRight size={16} className="text-fg/70" /></div>
+                <div className="truncate text-xs text-fg/70">
                   {formatAuds(netWorth(friend.wallet, skipped).now)} Auds
                   {percent !== null && <> · <Change percent={percent} /> invested</>}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-lg font-bold text-accent">{match === null ? '—' : `${match}%`}</div>
-                <div className="text-xs text-white/65">match</div>
+                <div className="text-lg font-bold text-gold">{match === null ? '—' : `${match}%`}</div>
+                <div className="text-xs text-fg/70">match</div>
               </div>
             </button>
             <div className="flex items-center gap-3">
               <img src={track.artworkUrl} alt="" className="h-14 w-14 rounded-lg object-cover" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-medium">{track.title}</div>
-                <div className="truncate text-xs text-white/65">{getArtist(track.artistId).name} · playing now</div>
+                <div className="truncate text-xs text-fg/70">{getArtist(track.artistId).name} · playing now</div>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -85,13 +85,13 @@ export default function Friends({ openId, onOpen, onSwipe, onArtist }: Props) {
                       if (reactions[key] !== emoji) showToast({ text: `You reacted ${emoji} to ${friend.name}'s song` })
                       toggleReaction(key, emoji)
                     }}
-                    className={`rounded-full px-2 py-1 active:scale-125 ${reactions[key] === emoji ? 'bg-accent/25 ring-1 ring-accent' : 'bg-white/5'}`}
+                    className={`rounded-full px-2 py-1 active:scale-125 ${reactions[key] === emoji ? 'bg-accent/25 ring-1 ring-gold' : 'bg-fg/5'}`}
                   >
                     {emoji}
                   </button>
                 ))}
               </div>
-              <button onClick={() => swipeTheirs(friend)} className="rounded-full bg-brand px-3 py-1.5 text-sm font-medium text-black active:scale-95">Swipe their music</button>
+              <button onClick={() => swipeTheirs(friend)} className="rounded-full bg-brand px-3 py-1.5 text-sm font-medium text-fg active:scale-95">Swipe their music</button>
             </div>
           </div>
         )

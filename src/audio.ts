@@ -33,7 +33,15 @@ function start() {
   void el.play().catch((e: Error) => {
     if (e.name !== 'NotAllowedError') return // interrupted by the next load, or reported by 'error'
     settle() // autoplay was blocked: nothing is wrong with the file
+    GESTURES.forEach((g) => window.addEventListener(g, resume))
   })
+}
+
+// Bubble-phase 'click', so a tap on the play button has already acted and is not undone.
+const GESTURES = ['click', 'keydown'] as const
+function resume() {
+  GESTURES.forEach((g) => window.removeEventListener(g, resume))
+  if (el.paused) start()
 }
 
 function settle() {

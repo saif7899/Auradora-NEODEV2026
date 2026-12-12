@@ -1,4 +1,4 @@
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
-  theme: { extend: { colors: { ink: '#0b0b0c', panel: '#17171b', accent: '#12c2f9', accent2: '#9d4bff' } } },
+  theme: { extend: { colors: { ink: '#ffffff', panel: '#f4f4f1', fg: '#262624', accent: '#f9c50b', gold: '#856100' } } },
 }

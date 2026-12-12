@@ -18,16 +18,16 @@ export default function InvestPanel({ artistId }: { artistId: string }) {
     <section className="space-y-2 rounded-2xl bg-panel p-3">
       <div className="flex items-baseline justify-between">
         <h2 className="font-semibold">Invest Auds</h2>
-        <span className="text-xs text-white/65">{formatAuds(balance)} to spend</span>
+        <span className="text-xs text-fg/70">{formatAuds(balance)} to spend</span>
       </div>
-      <p className="text-xs text-white/65">Your Auds grow or shrink with {name}'s monthly listeners.</p>
+      <p className="text-xs text-fg/70">Your Auds grow or shrink with {name}'s monthly listeners.</p>
       <div className="flex gap-2">
         {[1, 5].map((n) => (
-          <button key={n} onClick={() => put_in(n)} disabled={balance < n} className={`${button} bg-brand text-black`}>Invest {n}</button>
+          <button key={n} onClick={() => put_in(n)} disabled={balance < n} className={`${button} bg-brand text-fg`}>Invest {n}</button>
         ))}
-        <button onClick={() => put_in(balance)} disabled={balance <= 0} className={`${button} bg-white/10`}>All in</button>
+        <button onClick={() => put_in(balance)} disabled={balance <= 0} className={`${button} bg-fg/10`}>All in</button>
       </div>
-      {put > 0 && <p className="text-sm">You put in {formatAuds(put)}. Worth <b className="text-accent">{formatAuds(worth)} Auds</b> now.</p>}
+      {put > 0 && <p className="text-sm">You put in {formatAuds(put)}. Worth <b className="text-gold">{formatAuds(worth)} Auds</b> now.</p>}
     </section>
   )
 }

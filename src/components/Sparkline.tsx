@@ -10,9 +10,9 @@ export default function Sparkline({ artistId, month, skipped }: { artistId: stri
   const entry = Math.max(month, -HISTORY_MONTHS)
 
   return (
-    <svg viewBox="0 0 64 28" className="h-7 w-16 shrink-0 text-accent" aria-hidden="true">
+    <svg viewBox="0 0 64 28" className="h-7 w-16 shrink-0 text-gold" aria-hidden="true">
       <polyline points={months.map((m, i) => `${x(m)},${y(values[i])}`).join(' ')} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx={x(entry)} cy={y(listenersAt(artistId, entry))} r="3.5" fill="#fff" className="stroke-panel" strokeWidth="1.5" />
+      <circle cx={x(entry)} cy={y(listenersAt(artistId, entry))} r="3.5" fill="#262624" className="stroke-panel" strokeWidth="1.5" />
     </svg>
   )
 }

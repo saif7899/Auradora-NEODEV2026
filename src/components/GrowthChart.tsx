@@ -24,7 +24,7 @@ export default function GrowthChart({ artistId }: { artistId: string }) {
   const y = (v: number) => TOP + (1 - v / max) * (H - TOP - BOTTOM)
   const when = (month: number) => (month === skipped ? 'Now' : `${skipped - month} mo ago`)
 
-  const mine = lots.filter((l) => l.artistId === artistId).map((l) => ({ name: 'You', color: '#9d4bff', month: l.month ?? 0, amount: l.amount }))
+  const mine = lots.filter((l) => l.artistId === artistId).map((l) => ({ name: 'You', color: '#f9c50b', month: l.month ?? 0, amount: l.amount }))
   const theirs = getFriends().flatMap((f) => f.wallet.lots.filter((l) => l.artistId === artistId).map((l) => ({ name: f.name, color: f.color, month: l.month, amount: l.amount })))
   const investors = [...theirs, ...mine].map((p) => ({ ...p, index: Math.max(p.month, -HISTORY_MONTHS) + HISTORY_MONTHS }))
 
@@ -41,8 +41,8 @@ export default function GrowthChart({ artistId }: { artistId: string }) {
     <figure className="space-y-2 rounded-2xl bg-panel p-3">
       <figcaption>
         <div className="font-semibold">Monthly listeners</div>
-        <div className="text-xs text-white/60" aria-live="polite">
-          {when(months[shown])}: <b className="text-white">{values[shown].toLocaleString()}</b>
+        <div className="text-xs text-fg/70" aria-live="polite">
+          {when(months[shown])}: <b className="text-fg">{values[shown].toLocaleString()}</b>
           {here.map((p, i) => <span key={i}> · {p.name} put in {formatAuds(p.amount)}</span>)}
         </div>
       </figcaption>
@@ -50,39 +50,39 @@ export default function GrowthChart({ artistId }: { artistId: string }) {
         onPointerMove={point} onPointerDown={point} onPointerLeave={() => setHover(null)}>
         {[0, max / 2, max].map((v) => (
           <g key={v}>
-            <line x1={LEFT} x2={W - RIGHT} y1={y(v)} y2={y(v)} stroke="#ffffff" strokeOpacity="0.08" />
-            <text x={LEFT - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#ffffffa6">{compact.format(v)}</text>
+            <line x1={LEFT} x2={W - RIGHT} y1={y(v)} y2={y(v)} stroke="#262624" strokeOpacity="0.1" />
+            <text x={LEFT - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#262624b3">{compact.format(v)}</text>
           </g>
         ))}
-        <text x={LEFT} y={H - 4} fontSize="9" fill="#ffffffa6">{when(months[0])}</text>
-        <text x={W - RIGHT} y={H - 4} textAnchor="end" fontSize="9" fill="#ffffffa6">Now</text>
-        {hover !== null && <line x1={x(shown)} x2={x(shown)} y1={TOP} y2={H - BOTTOM} stroke="#ffffff" strokeOpacity="0.3" />}
-        <polyline points={values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke="#12c2f9" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        <circle cx={x(shown)} cy={y(values[shown])} r="4" fill="#12c2f9" stroke="#17171b" strokeWidth="2" />
+        <text x={LEFT} y={H - 4} fontSize="9" fill="#262624b3">{when(months[0])}</text>
+        <text x={W - RIGHT} y={H - 4} textAnchor="end" fontSize="9" fill="#262624b3">Now</text>
+        {hover !== null && <line x1={x(shown)} x2={x(shown)} y1={TOP} y2={H - BOTTOM} stroke="#262624" strokeOpacity="0.3" />}
+        <polyline points={values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke="#a87b00" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={x(shown)} cy={y(values[shown])} r="4" fill="#a87b00" stroke="#f4f4f1" strokeWidth="2" />
         {investors.map((p, i) => {
           // People who got in the same month stack upwards.
           const above = investors.slice(0, i).filter((q) => q.index === p.index).length
           const cy = Math.max(y(values[p.index]) - 13 - above * 17, TOP + 8)
           return (
             <g key={i}>
-              <circle cx={x(p.index)} cy={cy} r="8" fill={p.color} stroke="#17171b" strokeWidth="2" />
+              <circle cx={x(p.index)} cy={cy} r="8" fill={p.color} stroke="#f4f4f1" strokeWidth="2" />
               <text x={x(p.index)} y={cy + 3} textAnchor="middle" fontSize="9" fontWeight="700" fill="#000">{p.name[0]}</text>
               <title>{`${p.name} put in ${formatAuds(p.amount)}, ${when(months[p.index])}`}</title>
             </g>
           )
         })}
       </svg>
-      <details className="text-xs text-white/65">
+      <details className="text-xs text-fg/70">
         <summary className="cursor-pointer">Show numbers</summary>
         <table className="mt-1 w-full">
           <tbody>
             {months.map((m, i) => (
-              <tr key={m}><td>{when(m)}</td><td className="text-right text-white">{values[i].toLocaleString()}</td></tr>
+              <tr key={m}><td>{when(m)}</td><td className="text-right text-fg">{values[i].toLocaleString()}</td></tr>
             ))}
           </tbody>
         </table>
       </details>
-      <p className="text-[10px] text-white/60">Demo data: listener numbers are simulated.</p>
+      <p className="text-[10px] text-fg/70">Demo data: listener numbers are simulated.</p>
     </figure>
   )
 }

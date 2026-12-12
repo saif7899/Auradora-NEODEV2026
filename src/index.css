@@ -3,23 +3,24 @@
 @tailwind utilities;
 
 @layer components {
-  /* The logo's cyan-to-violet. */
-  .bg-brand { @apply bg-gradient-to-br from-accent to-accent2; }
-  .text-brand { @apply bg-gradient-to-r from-accent to-accent2 bg-clip-text text-transparent; }
+  /* The logo's yellow. Text on it is charcoal; yellow is never text on white. */
+  .bg-brand { @apply bg-accent; }
+
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-ink tabular-nums text-white antialiased; overscroll-behavior: none; }
+body { @apply bg-ink tabular-nums text-fg antialiased; overscroll-behavior: none; }
 
 /* The browser's own surfaces, in the brand colours. */
-:root { color-scheme: dark; accent-color: #12c2f9; caret-color: #12c2f9; scrollbar-color: #3a3a46 transparent; }
-::selection { background: #9d4bff; color: #fff; }
-:focus-visible { outline: 2px solid #12c2f9; outline-offset: 2px; }
+:root { color-scheme: light; accent-color: #f9c50b; caret-color: #262624; scrollbar-color: #c9c9c4 transparent; }
+::selection { background: #f9c50b; color: #262624; }
+::placeholder { color: #262624b3; }
+:focus-visible { outline: 2px solid #262624; outline-offset: 2px; }
 
 /* Big enough to hit with a thumb, and they answer the pointer. */
 button { min-height: 2.75rem; transition: filter 150ms ease-out, transform 150ms ease-out, background-color 150ms ease-out; }
 @media (hover: hover) {
-  button:not(:disabled):not(.no-hover):hover { filter: brightness(1.2); }
+  button:not(:disabled):not(.no-hover):hover { filter: brightness(0.95); }
 }
 @media (prefers-reduced-motion: reduce) {
   *:not(.animate-spin) { animation: none !important; transition-duration: 0.01ms !important; }

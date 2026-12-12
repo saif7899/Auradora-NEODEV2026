@@ -17,7 +17,7 @@ Use the **deployed website** (Vercel). Either layout works with the same script:
 
 1. In the same browser, sign in to **youtube.com** with the demo account. On a phone, sign the YouTube app into it too.
 2. In Audora: Profile → **Reset demo** (bottom of the page). This clears the app and signs it out.
-3. Turn the volume up. Leave the "Start listening" screen showing.
+3. Turn the volume up. Leave the app open on **Discover**. The browser holds the sound until your first click or tap.
 
 ## Script
 
@@ -25,7 +25,7 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 
 | Time | Phone | Laptop | Screen shows | Say |
 |---|---|---|---|---|
-| 0:00 | Tap **Start listening**, then **Profile**, and scroll to **Connect Services** | Click the same | Connect Services | "Music discovery, one swipe at a time. First, I connect the service I already use." |
+| 0:00 | Tap **Profile** (the music starts), and scroll to **Connect Services** | Click the same | Connect Services | "Music discovery, one swipe at a time. First, I connect the service I already use." |
 | 0:10 | **Sign in** → pick the demo account | Click | "Signed in as …" | "My real YouTube account." |
 | 0:25 | Under Default playlist, type **Audora Demo** (add a number if that name is taken) → **+** → **Discover** | Click | "Swipe right adds to Audora Demo" | "A brand-new, empty playlist." |
 | 0:40 | Swipe **right** on "Eight In The Morning" | **→** | "Adding…", then "Added to Audora Demo" with a **Day-1 Scout: NOSAM** badge | "One swipe." |

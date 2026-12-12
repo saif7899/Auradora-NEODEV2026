@@ -53,13 +53,13 @@ export default function App() {
         </div>
         <MiniPlayer />
       </main>
-      <nav className="flex justify-around border-t border-white/10 bg-panel pb-[env(safe-area-inset-bottom)] lg:w-56 lg:flex-col lg:justify-start lg:gap-1 lg:border-r lg:border-t-0 lg:p-3">
+      <nav className="flex justify-around border-t border-fg/10 bg-panel px-2 pt-1 pb-[env(safe-area-inset-bottom)] lg:w-56 lg:flex-col lg:justify-start lg:gap-1 lg:border-r lg:border-t-0 lg:p-3">
         <Logo className="hidden px-3 py-4 text-2xl font-bold lg:flex" />
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             onClick={() => { setTab(id); setArtistId(null); setFriendId(null) }}
-            className={`flex flex-col items-center gap-1 px-3 py-2 text-xs lg:flex-row lg:gap-3 lg:rounded-lg lg:text-sm ${tab === id ? 'text-accent lg:bg-white/5' : 'text-white/65'}`}
+            className={`flex flex-col items-center gap-1 rounded-xl px-3 py-2 text-xs lg:flex-row lg:gap-3 lg:text-sm ${tab === id ? 'bg-accent font-semibold text-fg' : 'text-fg/70'}`}
           >
             <Icon size={22} />
             {label}

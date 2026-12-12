@@ -10,7 +10,8 @@ playlist on your connected music service in one gesture. Optimize for a
   native mobile app via Capacitor (Android first; iOS only if we have a Mac).
   No React Native, no Tauri, no backend.
 - React 18, TypeScript, Vite, Tailwind, zustand (persist to localStorage),
-  lucide-react, framer-motion, @use-gesture/react. Dark mode only.
+  lucide-react, framer-motion, @use-gesture/react. Light theme only:
+  white, the logo's yellow and charcoal (tokens in tailwind.config.js).
 - Layouts: phone = bottom nav + full-screen cards; desktop (>=1024px) = left
   sidebar + centered feed card with arrow-key controls. Same components,
   Tailwind breakpoints. The native app always uses the phone layout.
