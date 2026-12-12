@@ -75,7 +75,7 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
         <p>{friend ? `That's all of ${friend.name}'s picks.` : "You're all caught up."}</p>
-        <button onClick={friend ? leaveFriend : restart} className="rounded-full bg-accent px-5 py-2 font-medium text-black">{friend ? 'Back to your feed' : 'Start over'}</button>
+        <button onClick={friend ? leaveFriend : restart} className="rounded-full bg-brand px-5 py-2 font-medium text-black">{friend ? 'Back to your feed' : 'Start over'}</button>
       </div>
     )
   }
@@ -84,8 +84,8 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
   return (
     <div className="mx-auto flex h-full w-full max-w-md flex-col gap-3 p-3">
       <div className="flex items-center justify-between">
-        <Logo className="text-xl font-bold text-accent lg:invisible" />
-        <button onClick={toggleInspector} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs ${inspectorOn ? 'bg-accent text-black' : 'bg-panel'}`}>
+        <Logo className="text-xl font-bold lg:invisible" />
+        <button onClick={toggleInspector} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs ${inspectorOn ? 'bg-brand text-black' : 'bg-panel'}`}>
           <SlidersHorizontal size={14} /> Algorithm Inspector
         </button>
       </div>
@@ -109,15 +109,16 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
       <div className="flex items-center justify-center gap-4">
         <button aria-label="Nope" className={`${round} text-rose-500`} onClick={() => card.current?.fling('dislike')}><X /></button>
         <button aria-label="Save for later" className={round} onClick={() => onReact('save')}><Bookmark /></button>
-        <button aria-label="Play full song" className="rounded-full bg-accent p-3 text-black active:scale-95" onClick={() => playFull(track)}><Play /></button>
+        <button aria-label="Play full song" className="rounded-full bg-brand p-3 text-black active:scale-95" onClick={() => playFull(track)}><Play /></button>
         <button aria-label="Artist profile" className={round} onClick={() => onArtist(track.artistId)}><ChevronUp /></button>
         <button aria-label="Like" className={`${round} text-accent`} onClick={() => card.current?.fling('like')}><Heart /></button>
       </div>
       {!started && (
         <button onClick={() => playPreview(track)} className="fixed inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-ink/95">
-          <span className="text-4xl font-black text-accent">{brand.name}</span>
+          <img src="/icons/mark.png" alt="" className="h-28 w-28" />
+          <span className="text-brand text-4xl font-black">{brand.name}</span>
           <span className="text-white/60">{brand.tagline}</span>
-          <span className="mt-4 rounded-full bg-accent px-8 py-3 font-semibold text-black">Start listening</span>
+          <span className="mt-4 rounded-full bg-brand px-8 py-3 font-semibold text-black">Start listening</span>
         </button>
       )}
     </div>

@@ -50,7 +50,7 @@ export default function WeeklyRecap() {
 
   return (
     <section className="space-y-3">
-      <div className="space-y-4 rounded-3xl bg-gradient-to-br from-accent to-emerald-500 p-5 text-black">
+      <div className="space-y-4 rounded-3xl bg-gradient-to-br from-accent to-accent2 p-5 text-black">
         <div className="flex items-baseline justify-between">
           <h2 className="text-xl font-black">Weekly Recap</h2>
           <span className="text-sm font-bold">{brand.name}</span>

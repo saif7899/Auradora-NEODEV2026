@@ -7,6 +7,6 @@ export const useLibrary = create<{ saved: string[]; save: (id: string) => void }
       saved: [],
       save: (id) => set((s) => (s.saved.includes(id) ? s : { saved: [...s.saved, id] })),
     }),
-    { name: 'pulse-library', version: 1 },
+    { name: 'audora-library', version: 1 },
   ),
 )

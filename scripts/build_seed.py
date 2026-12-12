@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 
 AUDIUS = "https://api.audius.co/v1"
-APP = "pulse"
+APP = "audora"
 OUT = Path(__file__).resolve().parent.parent / "src" / "data" / "seed.json"
 GENRES = ["Electronic", "Hip-Hop/Rap", "Alternative", "Lo-Fi"]
 ARTISTS_PER_GENRE = 2
@@ -43,7 +43,7 @@ def friend(spec, tracks):
 
 
 def request(url, headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "pulse-seed/0.1", **(headers or {})})
+    req = urllib.request.Request(url, headers={"User-Agent": "audora-seed/0.1", **(headers or {})})
     return urllib.request.urlopen(req, timeout=20)
 
 

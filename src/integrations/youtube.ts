@@ -5,8 +5,8 @@ import { IntegrationError, type MusicService, type Playlist, type SongRef } from
 const SCOPE = 'https://www.googleapis.com/auth/youtube'
 const API = 'https://www.googleapis.com/youtube/v3'
 const GIS = 'https://accounts.google.com/gsi/client'
-const TOKEN_KEY = 'pulse-yt-token' // sessionStorage: survives a reload, not the tab
-export const VIDEO_CACHE_KEY = 'pulse-yt-videos'
+const TOKEN_KEY = 'audora-yt-token' // sessionStorage: survives a reload, not the tab
+export const VIDEO_CACHE_KEY = 'audora-yt-videos'
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
 
 interface TokenResponse { access_token?: string; expires_in?: number; error?: string; error_description?: string }

@@ -15,7 +15,7 @@ export const getTrack = (id: string) => tracks.find((t) => t.id === id)
 export const getArtist = (id: string) => artists.find((a) => a.id === id)!
 export const getMerch = (artistId: string) => merch.filter((m) => m.artistId === artistId)
 
-const streamUrl = (audiusId: string) => `https://api.audius.co/v1/tracks/${audiusId}/stream?app_name=pulse`
+const streamUrl = (audiusId: string) => `https://api.audius.co/v1/tracks/${audiusId}/stream?app_name=audora`
 
 export const fullUrl = (t: Track) => (t.audiusTrackId ? streamUrl(t.audiusTrackId) : null)
 /** Feed audio: the iTunes preview, else the start of the full stream. */

@@ -12,8 +12,9 @@ export default function Logo({ className }: { className: string }) {
     if (t.count === 5) window.dispatchEvent(new Event('open-debug'))
   }
   return (
-    <h1 onClick={tap} className={`select-none ${className}`}>
-      {brand.name}
+    <h1 onClick={tap} className={`flex select-none items-center gap-2 ${className}`}>
+      <img src="/icons/mark.png" alt="" className="h-[1.6em] w-[1.6em]" />
+      <span className="text-brand">{brand.name}</span>
     </h1>
   )
 }

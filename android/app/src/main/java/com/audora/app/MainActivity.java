@@ -1,4 +1,4 @@
-package com.pulse.app;
+package com.audora.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

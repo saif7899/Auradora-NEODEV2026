@@ -1,1 +1,1 @@
-export const brand = { name: 'Pulse', tagline: 'No audio ads. Ever.' }
+export const brand = { name: 'Audora', tagline: 'No audio ads. Ever.' }

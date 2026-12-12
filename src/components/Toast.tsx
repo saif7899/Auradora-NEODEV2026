@@ -9,7 +9,7 @@ export default function Toast() {
   return (
     <div role="status" className={`pointer-events-none fixed inset-x-0 z-20 flex justify-center px-4 ${inspector ? 'top-[calc(env(safe-area-inset-top)+16rem)]' : 'top-[calc(env(safe-area-inset-top)+3.5rem)]'}`}>
       {toast && (
-        <div className={`pointer-events-auto flex max-w-sm items-center gap-3 rounded-2xl px-4 py-2 text-sm text-black shadow-xl ${toast.tone === 'error' ? 'bg-rose-400' : 'bg-accent'}`}>
+        <div className={`pointer-events-auto flex max-w-sm items-center gap-3 rounded-2xl px-4 py-2 text-sm text-black shadow-xl ${toast.tone === 'error' ? 'bg-rose-400' : 'bg-brand'}`}>
           <div className="min-w-0">
             <div className="font-semibold">{toast.text}</div>
             {toast.detail && <div className="text-xs">{toast.detail}</div>}

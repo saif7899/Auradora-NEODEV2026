@@ -66,7 +66,7 @@ export default function Friends({ onSwipe }: { onSwipe: () => void }) {
                   </button>
                 ))}
               </div>
-              <button onClick={() => swipeTheirs(friend)} className="rounded-full bg-accent px-3 py-1.5 text-sm font-medium text-black active:scale-95">Swipe their music</button>
+              <button onClick={() => swipeTheirs(friend)} className="rounded-full bg-brand px-3 py-1.5 text-sm font-medium text-black active:scale-95">Swipe their music</button>
             </div>
           </div>
         )

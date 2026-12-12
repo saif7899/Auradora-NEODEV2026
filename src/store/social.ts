@@ -17,6 +17,6 @@ export const useSocial = create<Social>()(
           return { reactions: current === emoji ? rest : { ...rest, [key]: emoji } }
         }),
     }),
-    { name: 'pulse-social', version: 1 },
+    { name: 'audora-social', version: 1 },
   ),
 )

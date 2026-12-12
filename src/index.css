@@ -2,5 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  /* The logo's cyan-to-violet. */
+  .bg-brand { @apply bg-gradient-to-br from-accent to-accent2; }
+  .text-brand { @apply bg-gradient-to-r from-accent to-accent2 bg-clip-text text-transparent; }
+}
+
 html, body, #root { height: 100%; }
 body { @apply bg-ink text-white antialiased; overscroll-behavior: none; }

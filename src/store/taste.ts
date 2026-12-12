@@ -60,6 +60,6 @@ export const useTaste = create<Taste>()(
       restart: () => set({ feed: allIds(), friendFeed: null }),
       toggleInspector: () => set((s) => ({ inspectorOn: !s.inspectorOn })),
     }),
-    { name: 'pulse-taste', version: 1 },
+    { name: 'audora-taste', version: 1 },
   ),
 )

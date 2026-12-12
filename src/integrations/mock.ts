@@ -3,7 +3,7 @@ import { IntegrationError, type MusicService, type Playlist, type SongRef } from
 
 interface MockPlaylist extends Playlist { songs: SongRef[] }
 
-const KEY = 'pulse-mock-playlists'
+const KEY = 'audora-mock-playlists'
 export const DEMO_DEFAULT: Playlist = { id: 'demo-finds', name: 'Underground Finds' }
 
 const starters = (): MockPlaylist[] =>

@@ -14,7 +14,7 @@ export function Empty({ icon: Icon, title, text, action }: { icon: LucideIcon; t
       <Icon size={36} className="text-white/30" />
       <h1 className="text-xl font-bold">{title}</h1>
       <p className="max-w-xs text-sm text-white/50">{text}</p>
-      {action && <button onClick={action.run} className="rounded-full bg-accent px-5 py-2 font-medium text-black">{action.label}</button>}
+      {action && <button onClick={action.run} className="rounded-full bg-brand px-5 py-2 font-medium text-black">{action.label}</button>}
     </div>
   )
 }

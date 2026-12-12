@@ -58,7 +58,7 @@ export default function App() {
         <MiniPlayer />
       </main>
       <nav className="flex justify-around border-t border-white/10 bg-panel pb-[env(safe-area-inset-bottom)] lg:w-56 lg:flex-col lg:justify-start lg:gap-1 lg:border-r lg:border-t-0 lg:p-3">
-        <Logo className="hidden px-3 py-4 text-2xl font-bold text-accent lg:block" />
+        <Logo className="hidden px-3 py-4 text-2xl font-bold lg:flex" />
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

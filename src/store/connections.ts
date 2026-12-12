@@ -42,6 +42,6 @@ export const useConnections = create<Connections>()(
       added: [],
       failed: [],
     }),
-    { name: 'pulse-connections', version: 1 },
+    { name: 'audora-connections', version: 1 },
   ),
 )

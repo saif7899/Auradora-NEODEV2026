@@ -1,4 +1,4 @@
-# Pulse (working name; brand lives in src/brand.ts)
+# Audora (brand lives in src/brand.ts)
 
 Hackathon MVP. Competes with social music apps like Airbuds, not with Spotify.
 Pitch: swipe to discover music from underground artists, and add it to a real

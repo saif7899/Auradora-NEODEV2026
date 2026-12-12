@@ -37,11 +37,11 @@ export default function ConnectServices() {
             </div>
           </div>
           {!connected && (
-            <button onClick={connect} disabled={busy || isNative} className={`${pill} bg-accent text-black`}>
+            <button onClick={connect} disabled={busy || isNative} className={`${pill} bg-brand text-black`}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
           )}
-          {connected && expired && <button onClick={() => void reconnect()} className={`${pill} bg-accent text-black`}>Reconnect</button>}
+          {connected && expired && <button onClick={() => void reconnect()} className={`${pill} bg-brand text-black`}>Reconnect</button>}
           {connected && <button onClick={disconnectYouTube} className={`${pill} bg-white/10`}>Disconnect</button>}
         </div>
         {connected && <p className="mt-2 text-xs text-white/50">Songs go to a YouTube playlist, which also shows up in YouTube Music.</p>}
