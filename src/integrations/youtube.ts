@@ -1,0 +1,227 @@
+// YouTube Data API v3 from the browser: Google Identity Services token flow, no backend.
+// Quota per day: search.list has its own 100 calls; inserts cost 50 of 10,000 units, lists cost 1.
+import { IntegrationError, type MusicService, type Playlist, type SongRef } from './types'
+
+const SCOPE = 'https://www.googleapis.com/auth/youtube'
+const API = 'https://www.googleapis.com/youtube/v3'
+const GIS = 'https://accounts.google.com/gsi/client'
+const TOKEN_KEY = 'pulse-yt-token' // sessionStorage: survives a reload, not the tab
+export const VIDEO_CACHE_KEY = 'pulse-yt-videos'
+const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+
+interface TokenResponse { access_token?: string; expires_in?: number; error?: string; error_description?: string }
+interface Gis {
+  initTokenClient(config: {
+    client_id: string
+    scope: string
+    callback: (r: TokenResponse) => void
+    error_callback: (e: { type: string }) => void
+  }): { requestAccessToken(o?: { prompt?: string }): void }
+  hasGrantedAllScopes(r: TokenResponse, scope: string): boolean
+  revoke(token: string): void
+}
+const gis = () => (window as { google?: { accounts?: { oauth2?: Gis } } }).google?.accounts?.oauth2
+
+let loading: Promise<void> | undefined
+
+/** Call before the user can press Connect: a popup opened after a network wait gets blocked. */
+export function loadGoogle(): Promise<void> {
+  if (gis()) return Promise.resolve()
+  loading ??= new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = GIS
+    script.onload = () => resolve()
+    script.onerror = () => {
+      loading = undefined
+      script.remove()
+      reject(new IntegrationError("Couldn't load Google sign-in. Check your connection."))
+    }
+    document.head.append(script)
+  })
+  return loading
+}
+
+function storedToken(): string | null {
+  try {
+    const t = JSON.parse(sessionStorage.getItem(TOKEN_KEY) ?? 'null')
+    return t && Date.now() < t.expiresAt ? t.token : null
+  } catch {
+    return null
+  }
+}
+const dropToken = () => sessionStorage.removeItem(TOKEN_KEY)
+export const hasToken = () => storedToken() !== null
+
+function requestToken(prompt?: string): Promise<void> {
+  const oauth = gis()!
+  return new Promise((resolve, reject) => {
+    const client = oauth.initTokenClient({
+      client_id: clientId!,
+      scope: SCOPE,
+      callback: (r) => {
+        if (!r.access_token) return reject(new IntegrationError(r.error_description ?? 'Google sign-in failed.'))
+        if (!oauth.hasGrantedAllScopes(r, SCOPE)) return reject(new IntegrationError('YouTube access was not granted. Sign in again and tick the YouTube box.'))
+        const expiresAt = Date.now() + ((r.expires_in ?? 3600) - 60) * 1000
+        sessionStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.access_token, expiresAt }))
+        resolve()
+      },
+      error_callback: (e) => reject(new IntegrationError(
+        e.type === 'popup_failed_to_open' ? 'The browser blocked the sign-in window. Allow pop-ups and try again.'
+          : e.type === 'popup_closed' ? 'The sign-in window was closed.'
+            : 'Google sign-in failed.',
+      )),
+    })
+    client.requestAccessToken(prompt === undefined ? undefined : { prompt })
+  })
+}
+
+const expired = () => new IntegrationError('Google sign-in expired.', 'auth')
+
+async function call<T>(path: string, params: Record<string, string>, body?: unknown): Promise<T> {
+  const token = storedToken()
+  if (!token) throw expired()
+  let res: Response
+  try {
+    res = await fetch(`${API}/${path}?${new URLSearchParams(params)}`, {
+      method: body ? 'POST' : 'GET',
+      headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new IntegrationError("Couldn't reach YouTube. Check your connection.")
+  }
+  if (res.ok) return res.json()
+
+  const error = (await res.json().catch(() => null))?.error
+  const reason: string = error?.errors?.[0]?.reason ?? ''
+  // YouTube also answers 401 for an account with no channel; signing in again would not help.
+  if (reason === 'youtubeSignupRequired') throw new IntegrationError('This Google account has no YouTube channel. Create one on youtube.com first.')
+  if (res.status === 401) {
+    dropToken()
+    throw expired()
+  }
+  if (res.status === 429 || /quota|ratelimit|dailylimit/i.test(reason)) throw new IntegrationError('YouTube daily quota is used up.', 'quota')
+  if (res.status === 409) throw new BusyError()
+  throw new IntegrationError(error?.message?.replace(/<[^>]*>/g, '') ?? `YouTube error ${res.status}.`)
+}
+
+class BusyError extends IntegrationError {
+  constructor() {
+    super('YouTube was busy. Try again.')
+  }
+}
+
+// --- Matching a song to a video ---
+
+const squash = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+const ALTERED = /karaoke|instrumental|reaction|tutorial|\bcover\b|nightcore|sped.?up|slowed|8d audio|\blive\b|remix/gi
+const decode = (s: string) => new DOMParser().parseFromString(s, 'text/html').documentElement.textContent ?? s
+
+/** The video title must name the song, and the title or channel must name the artist. */
+export function isMatch(track: SongRef, videoTitle: string, channel: string): boolean {
+  const song = squash(track.title.replace(/[([].*?[)\]]/g, ' ').split(/\s(?:feat\.?|ft\.?)\s|\s-\s/i)[0]) || squash(track.title)
+  const artists = track.artist.split(/\s*(?:,|&|\sx\s|\sfeat\.?\s|\sft\.?\s)\s*/i).map(squash).filter(Boolean)
+  const title = squash(videoTitle)
+  const who = title + ' ' + squash(channel)
+  // A remix or live take is only right if the song itself is one.
+  const altered = (videoTitle.match(ALTERED) ?? []).some((word) => !track.title.toLowerCase().includes(word.toLowerCase()))
+  return !altered && title.includes(song) && artists.some((a) => who.includes(a))
+}
+
+interface Video { id: string; title: string }
+
+function videoCache(): Record<string, Video> {
+  try {
+    return JSON.parse(localStorage.getItem(VIDEO_CACHE_KEY) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+
+async function findVideo(track: SongRef): Promise<Video | null> {
+  const key = `${squash(track.title)}|${squash(track.artist)}`
+  const cached = videoCache()[key]
+  if (cached) return cached
+
+  const { items } = await call<{ items: { id: { videoId: string }; snippet: { title: string; channelTitle: string } }[] }>('search', {
+    part: 'snippet', type: 'video', maxResults: '5', q: `${track.title} ${track.artist} official audio`,
+  })
+  const hit = items.find((i) => isMatch(track, decode(i.snippet.title), decode(i.snippet.channelTitle)))
+  if (!hit) return null
+  const video = { id: hit.id.videoId, title: decode(hit.snippet.title) }
+  localStorage.setItem(VIDEO_CACHE_KEY, JSON.stringify({ ...videoCache(), [key]: video }))
+  return video
+}
+
+async function insert(playlistId: string, videoId: string) {
+  const body = { snippet: { playlistId, resourceId: { kind: 'youtube#video', videoId } } }
+  try {
+    await call('playlistItems', { part: 'snippet' }, body)
+  } catch (e) {
+    if (!(e instanceof BusyError)) throw e
+    // Quick swipes can collide on one playlist; one retry clears it.
+    await new Promise((r) => setTimeout(r, 1000))
+    await call('playlistItems', { part: 'snippet' }, body)
+  }
+}
+
+let queue: Promise<unknown> = Promise.resolve()
+
+export const youtube: MusicService = {
+  async connect() {
+    if (!clientId) throw new IntegrationError('VITE_GOOGLE_CLIENT_ID is not set (see .env.example).')
+    if (!gis()) await loadGoogle()
+    await requestToken()
+    const { items } = await call<{ items?: { snippet: { title: string } }[] }>('channels', { part: 'snippet', mine: 'true' })
+    if (!items?.length) {
+      dropToken()
+      throw new IntegrationError('This Google account has no YouTube channel. Create one on youtube.com first.')
+    }
+    return items[0].snippet.title
+  },
+
+  disconnect() {
+    const token = storedToken()
+    if (token) gis()?.revoke(token)
+    dropToken()
+  },
+
+  async listPlaylists() {
+    const lists: Playlist[] = []
+    let pageToken = ''
+    do {
+      const page = await call<{ items: { id: string; snippet: { title: string } }[]; nextPageToken?: string }>(
+        'playlists', { part: 'snippet', mine: 'true', maxResults: '50', ...(pageToken ? { pageToken } : {}) },
+      )
+      lists.push(...page.items.map((p) => ({ id: p.id, name: p.snippet.title })))
+      pageToken = page.nextPageToken ?? ''
+    } while (pageToken)
+    return lists
+  },
+
+  async createPlaylist(name) {
+    const p = await call<{ id: string; snippet: { title: string } }>(
+      'playlists', { part: 'snippet,status' }, { snippet: { title: name }, status: { privacyStatus: 'private' } },
+    )
+    return { id: p.id, name: p.snippet.title }
+  },
+
+  addTrack(playlistId, track) {
+    // One at a time: parallel inserts into a playlist fail.
+    const run = queue.then(async () => {
+      try {
+        const video = await findVideo(track)
+        if (!video) return { ok: false as const, reason: 'No matching video on YouTube.' }
+        await insert(playlistId, video.id)
+        return { ok: true as const, matchedTitle: video.title }
+      } catch (e) {
+        const { message, code } = e as IntegrationError
+        return { ok: false as const, reason: message, code }
+      }
+    })
+    queue = run
+    return run
+  },
+
+  playlistUrl: (playlistId) => `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}`,
+}
