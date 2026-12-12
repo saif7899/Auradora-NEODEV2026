@@ -15,7 +15,7 @@ playlist on your connected music service in one gesture. Optimize for a
   sidebar + centered feed card with arrow-key controls. Same components,
   Tailwind breakpoints. The native app always uses the phone layout.
   Respect safe-area insets (env(safe-area-inset-*)).
-- Tabs: Home, Discover, Search, Friends, Profile.
+- Tabs: Discover, Friends, Profile.
 - All data access goes through src/api.ts so a backend can be swapped in later.
 - Lazy-load non-feed tabs. Preload audio for only the next 2 feed cards.
 

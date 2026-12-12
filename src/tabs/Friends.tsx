@@ -1,14 +1,27 @@
-import { getArtist, getFriends, getTrack, getTracks } from '../api'
+import { getArtist, getBanners, getFriends, getTrack, getTracks } from '../api'
 import { playPreview } from '../audio'
+import Avatar from '../components/Avatar'
+import FriendProfile from '../components/FriendProfile'
+import { Change, change } from '../components/Holdings'
 import { friendLikes, tasteMatch } from '../rank'
+import { formatAuds, netWorth, useWallet } from '../store/wallet'
 import { useSocial } from '../store/social'
 import { useTaste } from '../store/taste'
 import { showToast } from '../store/toast'
+import { ChevronRight } from 'lucide-react'
 import type { Friend } from '../types'
 
 const EMOJI = ['🔥', '❤️', '😮', '🙌']
 
-export default function Friends({ onSwipe }: { onSwipe: () => void }) {
+interface Props {
+  /** The friend whose profile is open. */
+  openId: string | null
+  onOpen: (id: string | null) => void
+  onSwipe: () => void
+}
+
+export default function Friends({ openId, onOpen, onSwipe }: Props) {
+  const skipped = useWallet((s) => s.skipped)
   const { genre, mood, openFriendFeed } = useTaste()
   const { reactions, toggleReaction } = useSocial()
   const friends = getFriends()
@@ -23,6 +36,9 @@ export default function Friends({ onSwipe }: { onSwipe: () => void }) {
     onSwipe()
   }
 
+  const open = friends.find((f) => f.friend.id === openId)
+  if (open) return <FriendProfile friend={open.friend} match={open.match} onBack={() => onOpen(null)} onSwipe={() => swipeTheirs(open.friend)} />
+
   return (
     <div className="mx-auto max-w-md space-y-3 p-4">
       <h1 className="text-2xl font-bold">Friends</h1>
@@ -31,16 +47,25 @@ export default function Friends({ onSwipe }: { onSwipe: () => void }) {
         const track = getTrack(friend.nowPlaying)
         if (!track) return null
         const key = `${friend.id}:${track.id}`
+        const banner = getBanners().find((b) => b.id === friend.wallet.banner)
+        const percent = change(friend.wallet.lots, skipped)
         return (
-          <div key={friend.id} className="space-y-3 rounded-2xl bg-panel p-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-black" style={{ background: friend.color }}>{friend.name[0]}</div>
-              <div className="flex-1 font-semibold">{friend.name}</div>
+          <div key={friend.id} className="space-y-3 overflow-hidden rounded-2xl bg-panel p-3">
+            {banner && <img src={banner.image} alt="" className="-mx-3 -mt-3 h-12 w-[calc(100%+1.5rem)] max-w-none object-cover" />}
+            <button onClick={() => onOpen(friend.id)} aria-label={`${friend.name}'s profile`} className="flex w-full items-center gap-3 text-left">
+              <Avatar friend={friend} className="h-10 w-10" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center font-semibold">{friend.name}<ChevronRight size={16} className="text-white/40" /></div>
+                <div className="truncate text-xs text-white/50">
+                  {formatAuds(netWorth(friend.wallet, skipped).now)} Auds
+                  {percent !== null && <> · <Change percent={percent} /> invested</>}
+                </div>
+              </div>
               <div className="text-right">
                 <div className="text-lg font-bold text-accent">{match === null ? '—' : `${match}%`}</div>
                 <div className="text-[10px] uppercase text-white/40">match</div>
               </div>
-            </div>
+            </button>
             <div className="flex items-center gap-3">
               <img src={track.artworkUrl} alt="" className="h-14 w-14 rounded-lg object-cover" />
               <div className="min-w-0 flex-1">

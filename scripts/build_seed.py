@@ -32,14 +32,28 @@ FRIENDS = [
     ("f-priya", "Priya", "#fbbf24", {"Lo-Fi": 8, "Electronic": 1}, {"Peaceful": 6, "Easygoing": 4}),
     ("f-theo", "Theo", "#a78bfa", {"Alternative": 8, "Hip-Hop/Rap": 1}, {"Defiant": 5, "Romantic": 4}),
     ("f-sam", "Sam", "#34d399", {"Electronic": 4, "Hip-Hop/Rap": 4, "Alternative": 2}, {"Energizing": 3, "Cool": 3, "Excited": 2}),
+    ("f-dex", "Dex", "#fb7185", {"Alternative": 6, "Electronic": 1}, {"Defiant": 6}),
 ]
 
+# (balance, spent, banners owned, banner shown, [(artist index, Auds in, listeners when invested)])
+WALLETS = {
+    "f-maya": (6, 20, ["b-moss"], "b-moss", [(0, 10, 2100)]),
+    "f-jordan": (14, 12, ["b-lanterns"], "b-lanterns", [(2, 8, 6000)]),
+    "f-priya": (2, 55, ["b-orbit", "b-moss"], "b-orbit", [(7, 12, 40000)]),
+    "f-theo": (20, 8, ["b-tide"], "b-tide", [(4, 5, 2000)]),
+    "f-sam": (9, 0, [], None, [(1, 6, 52000)]),
+    "f-dex": (0.3, 0, [], None, [(5, 30, 265000), (1, 12, 480000)]),
+}
 
-def friend(spec, tracks):
+
+def friend(spec, artists, tracks):
     """Now playing is the track that scores highest on the friend's taste."""
     friend_id, name, color, genre, mood = spec
     best = max(tracks, key=lambda t: genre.get(t["genre"], 0) + mood.get(t["mood"], 0))
-    return {"id": friend_id, "name": name, "color": color, "taste": {"genre": genre, "mood": mood}, "nowPlaying": best["id"]}
+    balance, spent, owned, banner, lots = WALLETS[friend_id]
+    wallet = {"balance": balance, "spent": spent, "owned": owned, "banner": banner,
+              "lots": [{"artistId": artists[i]["id"], "amount": amount, "listeners": n} for i, amount, n in lots]}
+    return {"id": friend_id, "name": name, "color": color, "taste": {"genre": genre, "mood": mood}, "nowPlaying": best["id"], "wallet": wallet}
 
 
 def request(url, headers=None):
@@ -202,7 +216,7 @@ def main():
     seed = {
         "artists": artists,
         "tracks": tracks,
-        "friends": [friend(f, tracks) for f in FRIENDS],
+        "friends": [friend(f, artists, tracks) for f in FRIENDS],
         "quests": [
             {"id": "q-react", "title": "React to 3 tracks", "event": "react", "target": 3, "rewardTokens": 50},
             {"id": "q-back", "title": "Back an underground artist", "event": "stakeUnderground", "target": 1, "rewardTokens": 50},

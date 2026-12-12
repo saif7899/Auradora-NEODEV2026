@@ -466,7 +466,22 @@
           "Energizing": 4
         }
       },
-      "nowPlaying": "t-4WpJ7j4"
+      "nowPlaying": "t-4WpJ7j4",
+      "wallet": {
+        "balance": 6,
+        "spent": 20,
+        "owned": [
+          "b-moss"
+        ],
+        "banner": "b-moss",
+        "lots": [
+          {
+            "artistId": "a-z87gz",
+            "amount": 10,
+            "listeners": 2100
+          }
+        ]
+      }
     },
     {
       "id": "f-jordan",
@@ -482,7 +497,22 @@
           "Defiant": 1
         }
       },
-      "nowPlaying": "t-VQX2pKP"
+      "nowPlaying": "t-VQX2pKP",
+      "wallet": {
+        "balance": 14,
+        "spent": 12,
+        "owned": [
+          "b-lanterns"
+        ],
+        "banner": "b-lanterns",
+        "lots": [
+          {
+            "artistId": "a-aAX9O6A",
+            "amount": 8,
+            "listeners": 6000
+          }
+        ]
+      }
     },
     {
       "id": "f-priya",
@@ -498,7 +528,23 @@
           "Easygoing": 4
         }
       },
-      "nowPlaying": "t-vjbjdNV"
+      "nowPlaying": "t-vjbjdNV",
+      "wallet": {
+        "balance": 2,
+        "spent": 55,
+        "owned": [
+          "b-orbit",
+          "b-moss"
+        ],
+        "banner": "b-orbit",
+        "lots": [
+          {
+            "artistId": "a-LjvkM",
+            "amount": 12,
+            "listeners": 40000
+          }
+        ]
+      }
     },
     {
       "id": "f-theo",
@@ -514,7 +560,22 @@
           "Romantic": 4
         }
       },
-      "nowPlaying": "t-RRzwXWR"
+      "nowPlaying": "t-RRzwXWR",
+      "wallet": {
+        "balance": 20,
+        "spent": 8,
+        "owned": [
+          "b-tide"
+        ],
+        "banner": "b-tide",
+        "lots": [
+          {
+            "artistId": "a-JbgW2",
+            "amount": 5,
+            "listeners": 2000
+          }
+        ]
+      }
     },
     {
       "id": "f-sam",
@@ -532,7 +593,53 @@
           "Excited": 2
         }
       },
-      "nowPlaying": "t-5qQ9x6"
+      "nowPlaying": "t-5qQ9x6",
+      "wallet": {
+        "balance": 9,
+        "spent": 0,
+        "owned": [],
+        "banner": null,
+        "lots": [
+          {
+            "artistId": "a-g4vaPp9",
+            "amount": 6,
+            "listeners": 52000
+          }
+        ]
+      }
+    },
+    {
+      "id": "f-dex",
+      "name": "Dex",
+      "color": "#fb7185",
+      "taste": {
+        "genre": {
+          "Alternative": 6,
+          "Electronic": 1
+        },
+        "mood": {
+          "Defiant": 6
+        }
+      },
+      "nowPlaying": "t-JEEl04z",
+      "wallet": {
+        "balance": 0.3,
+        "spent": 0,
+        "owned": [],
+        "banner": null,
+        "lots": [
+          {
+            "artistId": "a-xdJY2",
+            "amount": 30,
+            "listeners": 265000
+          },
+          {
+            "artistId": "a-g4vaPp9",
+            "amount": 12,
+            "listeners": 480000
+          }
+        ]
+      }
     }
   ]
 }

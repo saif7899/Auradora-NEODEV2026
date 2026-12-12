@@ -36,7 +36,7 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 | 1:25 | Close the Inspector, then swipe **up** on "So Alive" | **↑** | NOSAM's page with **Invest Auds**, 10 to spend | "I get 10 Auds a month to back artists I believe in." |
 | 1:30 | **Invest 5**, then **Back** | Click | "Invested 5 Auds in NOSAM" | "Half of it on NOSAM. If they grow, so do my Auds." |
 | 1:40 | Swipe **right** on "So Alive" | **→** | "Added to Audora Demo" | "And their song goes in the playlist." |
-| 1:45 | Tap **Friends** | Click | Five friends, sorted by match. Maya is top, about 40% | "These percentages come from my swipes, live." |
+| 1:45 | Tap **Friends** | Click | Six friends with their banners and Auds, sorted by match. Maya is top, about 40% | "These percentages come from my swipes, live." |
 | 1:55 | Scroll to **Priya** (near the bottom, about 2%). Tap 🔥, then **Swipe their music** | Click | "Swiping Priya's picks", "Wispy Whiskers" playing | "Priya and I have almost nothing in common. Let me hear what they like." |
 | 2:10 | Swipe **right** on "Wispy Whiskers", then **Exit** | **→**, click | "Added to Audora Demo"; back to the main feed | "Turns out I like it." |
 | 2:20 | Tap **Friends** | Click | **Priya is now first, about 45%** | "One swipe, and they're my closest match." |
@@ -45,7 +45,7 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 | 2:45 | Scroll to the banners, **Buy** "Paper Lanterns" (12 Auds), then scroll to the top | Click | The banner on the profile; net worth 11, all-time 23 | "I spend Auds on art made by artists, and that supports them." |
 | 3:00 | Stop | | | "Audora: find them first." |
 
-If there's time, refresh the YouTube tab to show all three songs.
+If there's time, refresh the YouTube tab to show all three songs, or open **Dex** under Friends: the friend whose investments went badly.
 
 ## Before the day
 
@@ -70,4 +70,3 @@ If there's time, refresh the YouTube tab to show all three songs.
 
 - Don't tap a card or the ▶ button: they play the full Audius track, not the preview.
 - Don't tap **Demo: skip a month** before 2:35: the listener numbers and Auds would differ from the script.
-- Don't open Home or Search: there's nothing there yet.

@@ -48,7 +48,9 @@ export function listenersNow(artistId: string, skipped = useWallet.getState().sk
 /** An investment grows and shrinks in proportion to the artist's listeners. */
 export const lotValue = (lot: Lot, skipped: number) => lot.amount * (listenersNow(lot.artistId, skipped) / lot.listeners)
 
-export function netWorth({ balance, spent, lots, skipped }: Wallet) {
+export type Holding = Pick<Wallet, 'balance' | 'spent' | 'lots'>
+
+export function netWorth({ balance, spent, lots }: Holding, skipped: number) {
   const invested = lots.reduce((sum, lot) => sum + lotValue(lot, skipped), 0)
   return { invested, now: balance + invested, allTime: balance + invested + spent }
 }

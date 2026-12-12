@@ -11,6 +11,10 @@ export interface Merch { id: string; artistId: string; title: string; imageUrl: 
 export interface Friend {
   id: string; name: string; color: string; nowPlaying: string
   taste: { genre: Record<string, number>; mood: Record<string, number> }
+  wallet: {
+    balance: number; spent: number; owned: string[]; banner: string | null
+    lots: { artistId: string; amount: number; listeners: number }[]
+  }
 }
 export interface Banner { id: string; title: string; artist: string; price: number; image: string }
 export type Reaction = 'like' | 'dislike' | 'save'
