@@ -1,0 +1,12 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+export const useLibrary = create<{ saved: string[]; save: (id: string) => void }>()(
+  persist(
+    (set) => ({
+      saved: [],
+      save: (id) => set((s) => (s.saved.includes(id) ? s : { saved: [...s.saved, id] })),
+    }),
+    { name: 'pulse-library', version: 1 },
+  ),
+)

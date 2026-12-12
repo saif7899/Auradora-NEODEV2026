@@ -1,0 +1,111 @@
+import { ChevronUp, Heart, Play, SlidersHorizontal, X, Bookmark } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { getTrack } from '../api'
+import { playFull, playPreview, preload } from '../audio'
+import { brand } from '../brand'
+import Inspector from '../components/Inspector'
+import SwipeCard, { type CardHandle } from '../components/SwipeCard'
+import { useLibrary } from '../store/library'
+import { usePlayer } from '../store/player'
+import { useTaste } from '../store/taste'
+import type { Reaction } from '../types'
+
+export default function Discover({ onArtist }: { onArtist: (id: string) => void }) {
+  const { feed, inspectorOn, react, restart, toggleInspector } = useTaste()
+  const save = useLibrary((s) => s.save)
+  const started = usePlayer((s) => s.trackId !== null)
+  const [toast, setToast] = useState('')
+  const card = useRef<CardHandle>(null)
+  const shownAt = useRef(Date.now())
+  const track = getTrack(feed[0] ?? '')
+
+  useEffect(() => {
+    shownAt.current = Date.now()
+    preload(feed.slice(1, 3).flatMap((id) => getTrack(id) ?? []))
+  }, [feed])
+
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(''), 1500)
+    return () => clearTimeout(t)
+  }, [toast])
+
+  // A new seed can drop ids that an old persisted feed still holds.
+  useEffect(() => {
+    if (feed.length && !track) restart()
+  }, [feed, track, restart])
+
+  const onReact = (kind: Reaction) => {
+    if (!track) return
+    if (kind === 'save') {
+      save(track.id)
+      setToast('Saved for later')
+    }
+    react(track, kind, Date.now() - shownAt.current < 3000)
+    const next = getTrack(useTaste.getState().feed[0] ?? '')
+    if (next) playPreview(next)
+  }
+
+  useEffect(() => {
+    if (!started || !track) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return
+      if (e.key === 'ArrowRight') card.current?.fling('like')
+      else if (e.key === 'ArrowLeft') card.current?.fling('dislike')
+      else if (e.key === 'ArrowUp') onArtist(track.artistId)
+      else if (e.key === 'ArrowDown') onReact('save')
+      else if (e.key === 'Enter') playFull(track)
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  if (!track) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-3">
+        <p>You're all caught up.</p>
+        <button onClick={restart} className="rounded-full bg-accent px-5 py-2 font-medium text-black">Start over</button>
+      </div>
+    )
+  }
+
+  const round = 'rounded-full bg-panel p-3 active:scale-95'
+  return (
+    <div className="mx-auto flex h-full w-full max-w-md flex-col gap-3 p-3">
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-bold text-accent">{brand.name}</h1>
+        <button onClick={toggleInspector} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs ${inspectorOn ? 'bg-accent text-black' : 'bg-panel'}`}>
+          <SlidersHorizontal size={14} /> Algorithm Inspector
+        </button>
+      </div>
+      {inspectorOn && <Inspector track={track} />}
+      <div className="relative min-h-[220px] flex-1">
+        <SwipeCard
+          key={track.id}
+          handle={card}
+          track={track}
+          onReact={onReact}
+          onTap={() => playFull(track)}
+          onUp={() => onArtist(track.artistId)}
+        />
+        {toast && <div className="pointer-events-none absolute inset-x-0 top-4 mx-auto w-fit rounded-full bg-accent px-4 py-1 text-sm font-medium text-black">{toast}</div>}
+      </div>
+      <div className="flex items-center justify-center gap-4">
+        <button aria-label="Nope" className={`${round} text-rose-500`} onClick={() => card.current?.fling('dislike')}><X /></button>
+        <button aria-label="Save for later" className={round} onClick={() => onReact('save')}><Bookmark /></button>
+        <button aria-label="Play full song" className="rounded-full bg-accent p-3 text-black active:scale-95" onClick={() => playFull(track)}><Play /></button>
+        <button aria-label="Artist profile" className={round} onClick={() => onArtist(track.artistId)}><ChevronUp /></button>
+        <button aria-label="Like" className={`${round} text-accent`} onClick={() => card.current?.fling('like')}><Heart /></button>
+      </div>
+      {!started && (
+        <button onClick={() => playPreview(track)} className="fixed inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-ink/95">
+          <span className="text-4xl font-black text-accent">{brand.name}</span>
+          <span className="text-white/60">{brand.tagline}</span>
+          <span className="mt-4 rounded-full bg-accent px-8 py-3 font-semibold text-black">Start listening</span>
+        </button>
+      )}
+    </div>
+  )
+}
