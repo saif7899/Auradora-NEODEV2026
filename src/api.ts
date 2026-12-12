@@ -1,10 +1,11 @@
 // The only module that knows where data comes from. Swap for a backend here.
+import cosmetics from './data/cosmetics.json'
 import seed from './data/seed.json'
-import type { Artist, Friend, Merch, Track } from './types'
+import type { Artist, Banner, Friend, Track } from './types'
 
 const tracks: Track[] = seed.tracks
 const artists: Artist[] = seed.artists
-const merch: Merch[] = seed.merch
+const banners: Banner[] = cosmetics.banners
 // JSON types each friend's weights by their own keys.
 const friends = seed.friends as unknown as Friend[]
 
@@ -13,7 +14,8 @@ export const getFriends = () => friends
 export const getFriend = (id: string) => friends.find((f) => f.id === id)
 export const getTrack = (id: string) => tracks.find((t) => t.id === id)
 export const getArtist = (id: string) => artists.find((a) => a.id === id)!
-export const getMerch = (artistId: string) => merch.filter((m) => m.artistId === artistId)
+export const getArtists = () => artists
+export const getBanners = () => banners
 
 const streamUrl = (audiusId: string) => `https://api.audius.co/v1/tracks/${audiusId}/stream?app_name=audora`
 

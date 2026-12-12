@@ -12,4 +12,5 @@ export interface Friend {
   id: string; name: string; color: string; nowPlaying: string
   taste: { genre: Record<string, number>; mood: Record<string, number> }
 }
+export interface Banner { id: string; title: string; artist: string; price: number; image: string }
 export type Reaction = 'like' | 'dislike' | 'save'

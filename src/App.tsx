@@ -5,6 +5,7 @@ import MiniPlayer from './components/MiniPlayer'
 import { Loading } from './components/States'
 import Toast from './components/Toast'
 import { initIntegrations } from './integrations'
+import { grantMonthly } from './store/wallet'
 import Discover from './tabs/Discover'
 
 const Home = lazy(() => import('./tabs/Home'))
@@ -29,6 +30,7 @@ export default function App() {
 
   const [debug, setDebug] = useState(false)
   useEffect(initIntegrations, [])
+  useEffect(grantMonthly, [])
   useEffect(() => {
     const open = () => setDebug(true)
     window.addEventListener('open-debug', open)

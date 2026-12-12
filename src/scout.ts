@@ -3,7 +3,10 @@ import { getArtist, getTrack } from './api'
 import { UNDERGROUND_LIMIT } from './rank'
 import type { Artist } from './types'
 
-export function scoutArtists(added: { trackId: string }[]): Artist[] {
-  const ids = new Set(added.flatMap((a) => getTrack(a.trackId)?.artistId ?? []))
-  return [...ids].map(getArtist).filter((a) => a.monthlyListeners < UNDERGROUND_LIMIT)
+export function scoutArtists(added: { trackId: string; listeners?: number }[]): Artist[] {
+  const ids = added.flatMap(({ trackId, listeners }) => {
+    const artistId = getTrack(trackId)?.artistId
+    return artistId && (listeners ?? getArtist(artistId).monthlyListeners) < UNDERGROUND_LIMIT ? [artistId] : []
+  })
+  return [...new Set(ids)].map(getArtist)
 }

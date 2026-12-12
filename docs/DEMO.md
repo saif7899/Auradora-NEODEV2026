@@ -1,8 +1,8 @@
 # Audora: 3-minute demo
 
-**The pitch:** swipe to discover underground artists, and one gesture puts the song in your real playlist. Then see how your taste compares with your friends'.
+**The pitch:** swipe to discover underground artists, and one gesture puts the song in your real playlist. Back artists early with Auds, and see how your taste compares with your friends'.
 
-The demo shows five things, in order: connect YouTube, a swipe landing in the real playlist, the algorithm reacting, taste match with friends, and the recap card.
+The demo shows six things, in order: connect YouTube, a swipe landing in the real playlist, the algorithm reacting, investing Auds, taste match with friends, and the payoff on Profile (recap, net worth, an artist's banner).
 
 ## Which screen
 
@@ -25,7 +25,7 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 
 | Time | Phone | Laptop | Screen shows | Say |
 |---|---|---|---|---|
-| 0:00 | Tap **Start listening**, then **Profile** | Click the same | Recap card (empty so far) and Connect Services | "Music discovery, one swipe at a time. First, I connect the service I already use." |
+| 0:00 | Tap **Start listening**, then **Profile**, and scroll to **Connect Services** | Click the same | Connect Services | "Music discovery, one swipe at a time. First, I connect the service I already use." |
 | 0:10 | **Sign in** → pick the demo account | Click | "Signed in as …" | "My real YouTube account." |
 | 0:25 | Under Default playlist, type **Audora Demo** (add a number if that name is taken) → **+** → **Discover** | Click | "Swipe right adds to Audora Demo" | "A brand-new, empty playlist." |
 | 0:40 | Swipe **right** on "Eight In The Morning" | **→** | "Adding…", then "Added to Audora Demo" with a **Day-1 Scout: NOSAM** badge | "One swipe." |
@@ -33,14 +33,17 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 | 1:00 | Go back to Audora. Tap **Algorithm Inspector** | Click | Weights: Electronic, Excited and NOSAM are up | "Nothing hidden: this is why you see each song." |
 | 1:10 | Wait 3 seconds, then swipe **left** on "Relevant Future" | **←** | Energizing and Sudakra turn negative | "Not for me. It reacts immediately." |
 | 1:20 | **Long-press** "Bear In Mind" | **↓** | "Saved for later"; Grixxly and Hip-Hop go up | "Not sure yet? Save it." |
-| 1:30 | Swipe **right** on "So Alive", then close the Inspector | **→**, click | "Added to Audora Demo"; NOSAM climbs again | "Another NOSAM track." |
-| 1:40 | Tap **Friends** | Click | Five friends, sorted by match. Maya is top, about 40% | "These percentages come from my swipes, live." |
-| 1:50 | Scroll to **Priya** (near the bottom, about 2%). Tap 🔥, then **Swipe their music** | Click | "Swiping Priya's picks", "Wispy Whiskers" playing | "Priya and I have almost nothing in common. Let me hear what they like." |
-| 2:05 | Swipe **right** on "Wispy Whiskers", then **Exit** | **→**, click | "Added to Audora Demo"; back to the main feed | "Turns out I like it." |
-| 2:15 | Tap **Friends** | Click | **Priya is now first, about 45%** | "One swipe, and they're my closest match." |
-| 2:30 | Tap **Profile** | Click | Weekly Recap: Lo-Fi, Electronic, Hip-Hop; NOSAM on top; 1 Day-1 Scout | "My taste, as a card." |
-| 2:40 | Tap **Share**, then close the share sheet | Click | Share sheet (or "Recap copied") | "Ready for the group chat." |
-| 2:50 | Stop | | | "Audora: find them first." |
+| 1:25 | Close the Inspector, then swipe **up** on "So Alive" | **↑** | NOSAM's page with **Invest Auds**, 10 to spend | "I get 10 Auds a month to back artists I believe in." |
+| 1:30 | **Invest 5**, then **Back** | Click | "Invested 5 Auds in NOSAM" | "Half of it on NOSAM. If they grow, so do my Auds." |
+| 1:40 | Swipe **right** on "So Alive" | **→** | "Added to Audora Demo" | "And their song goes in the playlist." |
+| 1:45 | Tap **Friends** | Click | Five friends, sorted by match. Maya is top, about 40% | "These percentages come from my swipes, live." |
+| 1:55 | Scroll to **Priya** (near the bottom, about 2%). Tap 🔥, then **Swipe their music** | Click | "Swiping Priya's picks", "Wispy Whiskers" playing | "Priya and I have almost nothing in common. Let me hear what they like." |
+| 2:10 | Swipe **right** on "Wispy Whiskers", then **Exit** | **→**, click | "Added to Audora Demo"; back to the main feed | "Turns out I like it." |
+| 2:20 | Tap **Friends** | Click | **Priya is now first, about 45%** | "One swipe, and they're my closest match." |
+| 2:30 | Tap **Profile** and scroll to the top | Click | **Your Auds**: 10 now, 10 all-time, 5 in NOSAM. Recap below | "My taste as a card, and my stake in NOSAM." |
+| 2:35 | Tap **Demo: skip a month** | Click | NOSAM "5 in, worth 8, +60%"; net worth 23 | "Fast-forward a month: NOSAM grew 60%, and so did my stake." |
+| 2:45 | Scroll to the banners, **Buy** "Paper Lanterns" (12 Auds), then scroll to the top | Click | The banner on the profile; net worth 11, all-time 23 | "I spend Auds on art made by artists, and that supports them." |
+| 3:00 | Stop | | | "Audora: find them first." |
 
 If there's time, refresh the YouTube tab to show all three songs.
 
@@ -49,6 +52,7 @@ If there's time, refresh the YouTube tab to show all three songs.
 - [ ] Run the whole script with real sign-in, on the screen you'll present on. All three right swipes must say "Added to …". This also saves the video matches in that browser, even through "Reset demo", so later runs barely use the 100-searches-a-day limit.
 - [ ] If a song says "Couldn't add it", change the script. Don't hope it works on stage.
 - [ ] Check that "Open in YouTube" opens in the demo account. The playlist is private.
+- [ ] Say "skip a month" is a demo control: listener growth is simulated.
 - [ ] Record a backup video of a clean run.
 
 ## If something goes wrong
@@ -65,5 +69,5 @@ If there's time, refresh the YouTube tab to show all three songs.
 ## Don't do these on stage
 
 - Don't tap a card or the ▶ button: they play the full Audius track, not the preview.
-- Don't swipe up (or press ↑): the artist page still shows a merch strip from the old plan.
+- Don't tap **Demo: skip a month** before 2:35: the listener numbers and Auds would differ from the script.
 - Don't open Home or Search: there's nothing there yet.

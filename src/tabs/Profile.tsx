@@ -1,6 +1,9 @@
 import AddedList from '../components/AddedList'
+import AudsWallet from '../components/AudsWallet'
+import BannerShop from '../components/BannerShop'
 import ConnectServices from '../components/ConnectServices'
 import PlaylistPicker from '../components/PlaylistPicker'
+import ProfileHeader from '../components/ProfileHeader'
 import WeeklyRecap from '../components/WeeklyRecap'
 import { VIDEO_CACHE_KEY } from '../integrations/youtube'
 
@@ -15,8 +18,10 @@ export default function Profile() {
   }
   return (
     <div className="mx-auto max-w-md space-y-6 p-4">
-      <h1 className="text-2xl font-bold">Profile</h1>
+      <ProfileHeader />
+      <AudsWallet />
       <WeeklyRecap />
+      <BannerShop />
       <ConnectServices />
       <PlaylistPicker />
       <AddedList />

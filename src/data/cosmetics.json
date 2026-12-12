@@ -1,0 +1,8 @@
+{
+  "banners": [
+    { "id": "b-tide", "title": "Night Tide", "artist": "Mira Solenne", "price": 8, "image": "/banners/night-tide.svg" },
+    { "id": "b-lanterns", "title": "Paper Lanterns", "artist": "Okto Vale", "price": 12, "image": "/banners/paper-lanterns.svg" },
+    { "id": "b-moss", "title": "Signal Garden", "artist": "Fennel & The Static", "price": 20, "image": "/banners/signal-garden.svg" },
+    { "id": "b-orbit", "title": "Low Orbit", "artist": "Cassette Saints", "price": 35, "image": "/banners/low-orbit.svg" }
+  ]
+}

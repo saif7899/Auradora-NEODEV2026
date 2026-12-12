@@ -1,4 +1,5 @@
-import { getArtist, getTrack } from './api'
+import { getTrack } from './api'
+import { listenersNow } from './store/wallet'
 import type { Friend, Track } from './types'
 
 export interface Weights { genre: Record<string, number>; mood: Record<string, number>; artist: Record<string, number> }
@@ -10,7 +11,7 @@ export function scoreParts(t: Track, w: Weights) {
   const genre = w.genre[t.genre] ?? 0
   const mood = w.mood[t.mood] ?? 0
   const artist = w.artist[t.artistId] ?? 0
-  const bonus = getArtist(t.artistId).monthlyListeners < UNDERGROUND_LIMIT ? UNDERGROUND_BONUS : 0
+  const bonus = listenersNow(t.artistId) < UNDERGROUND_LIMIT ? UNDERGROUND_BONUS : 0
   return { genre, mood, artist, bonus, total: genre + mood + artist + bonus }
 }
 

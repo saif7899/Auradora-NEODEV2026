@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useTransform } from 'framer-motion'
 import { Music } from 'lucide-react'
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { getArtist } from '../api'
+import { listenersNow } from '../store/wallet'
 import type { Reaction, Track } from '../types'
 
 export interface CardHandle { fling: (kind: 'like' | 'dislike') => void }
@@ -88,7 +89,7 @@ export default function SwipeCard({ handle, track, onReact, onTap, onUp }: Props
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-white/15 px-2 py-1">{track.genre}</span>
             <span className="rounded-full bg-white/15 px-2 py-1">{track.mood}</span>
-            <span className="rounded-full bg-white/15 px-2 py-1">{artist.monthlyListeners.toLocaleString()} listeners</span>
+            <span className="rounded-full bg-white/15 px-2 py-1">{listenersNow(track.artistId).toLocaleString()} listeners</span>
           </div>
         </div>
         <motion.div style={{ opacity: likeOpacity }} className="absolute left-5 top-5 rounded-lg border-4 border-accent px-3 text-2xl font-black text-accent">LIKE</motion.div>

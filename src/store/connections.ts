@@ -12,6 +12,8 @@ export interface AddedSong {
   service: ServiceId
   playlist: Playlist
   matchedTitle?: string
+  /** The artist's monthly listeners when added. */
+  listeners?: number
   at: number
 }
 
