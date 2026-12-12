@@ -5,11 +5,14 @@ import { getArtist, getArtists } from '../api'
 import type { Banner } from '../types'
 
 export const MONTHLY_AUDS = 10
-// Listeners are fake, so growth is too: a monthly factor per artist, in seed order. Some shrink.
+// Listeners are fake, so growth is too. The past is in the seed; this is the monthly factor from
+// now on per artist, in seed order. Some shrink.
 const GROWTH = [1.6, 0.95, 1.25, 1.02, 1.4, 0.85, 1.15, 1.05]
 
-/** Money put into an artist, and their listeners at that moment. */
-export interface Lot { artistId: string; amount: number; listeners: number }
+export const HISTORY_MONTHS = 6
+
+/** Money put into an artist, and the month: 0 is the first visit, negative is before it. */
+export interface Lot { artistId: string; amount: number; month: number }
 
 interface Wallet {
   balance: number
@@ -40,13 +43,18 @@ export const useWallet = create<Wallet>()(
   ),
 )
 
-export function listenersNow(artistId: string, skipped = useWallet.getState().skipped): number {
+/** The one source of listener numbers: graphs, cards, your gains and your friends' all read it. */
+export function listenersAt(artistId: string, month: number): number {
+  const artist = getArtist(artistId)
+  if (month < 0) return artist.history[Math.max(HISTORY_MONTHS + month, 0)]
   const index = getArtists().findIndex((a) => a.id === artistId)
-  return Math.round(getArtist(artistId).monthlyListeners * (GROWTH[index] ?? 1.1) ** skipped)
+  return Math.round(artist.monthlyListeners * (GROWTH[index] ?? 1.1) ** month)
 }
 
+export const listenersNow = (artistId: string, skipped = useWallet.getState().skipped) => listenersAt(artistId, skipped)
+
 /** An investment grows and shrinks in proportion to the artist's listeners. */
-export const lotValue = (lot: Lot, skipped: number) => lot.amount * (listenersNow(lot.artistId, skipped) / lot.listeners)
+export const lotValue = (lot: Lot, skipped: number) => lot.amount * (listenersAt(lot.artistId, skipped) / listenersAt(lot.artistId, lot.month ?? 0))
 
 export type Holding = Pick<Wallet, 'balance' | 'spent' | 'lots'>
 
@@ -69,9 +77,9 @@ export function skipMonth() {
 }
 
 export function invest(artistId: string, amount: number): boolean {
-  const { balance, lots } = useWallet.getState()
+  const { balance, lots, skipped } = useWallet.getState()
   if (amount <= 0 || amount > balance) return false
-  useWallet.setState({ balance: cents(balance - amount), lots: [...lots, { artistId, amount, listeners: listenersNow(artistId) }] })
+  useWallet.setState({ balance: cents(balance - amount), lots: [...lots, { artistId, amount, month: skipped }] })
   return true
 }
 

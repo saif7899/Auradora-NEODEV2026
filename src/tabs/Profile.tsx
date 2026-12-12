@@ -7,7 +7,7 @@ import ProfileHeader from '../components/ProfileHeader'
 import WeeklyRecap from '../components/WeeklyRecap'
 import { VIDEO_CACHE_KEY } from '../integrations/youtube'
 
-export default function Profile() {
+export default function Profile({ onArtist }: { onArtist: (id: string) => void }) {
   const reset = () => {
     // Keep the matched video ids: YouTube allows only 100 searches a day.
     const videos = localStorage.getItem(VIDEO_CACHE_KEY)
@@ -19,7 +19,7 @@ export default function Profile() {
   return (
     <div className="mx-auto max-w-md space-y-6 p-4">
       <ProfileHeader />
-      <AudsWallet />
+      <AudsWallet onArtist={onArtist} />
       <WeeklyRecap />
       <BannerShop />
       <ConnectServices />

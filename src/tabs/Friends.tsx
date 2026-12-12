@@ -18,9 +18,10 @@ interface Props {
   openId: string | null
   onOpen: (id: string | null) => void
   onSwipe: () => void
+  onArtist: (id: string) => void
 }
 
-export default function Friends({ openId, onOpen, onSwipe }: Props) {
+export default function Friends({ openId, onOpen, onSwipe, onArtist }: Props) {
   const skipped = useWallet((s) => s.skipped)
   const { genre, mood, openFriendFeed } = useTaste()
   const { reactions, toggleReaction } = useSocial()
@@ -37,7 +38,7 @@ export default function Friends({ openId, onOpen, onSwipe }: Props) {
   }
 
   const open = friends.find((f) => f.friend.id === openId)
-  if (open) return <FriendProfile friend={open.friend} match={open.match} onBack={() => onOpen(null)} onSwipe={() => swipeTheirs(open.friend)} />
+  if (open) return <FriendProfile friend={open.friend} match={open.match} onBack={() => onOpen(null)} onSwipe={() => swipeTheirs(open.friend)} onArtist={onArtist} />
 
   return (
     <div className="mx-auto max-w-md space-y-3 p-4">

@@ -33,7 +33,7 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 | 1:00 | Go back to Audora. Tap **Algorithm Inspector** | Click | Weights: Electronic, Excited and NOSAM are up | "Nothing hidden: this is why you see each song." |
 | 1:10 | Wait 3 seconds, then swipe **left** on "Relevant Future" | **←** | Energizing and Sudakra turn negative | "Not for me. It reacts immediately." |
 | 1:20 | **Long-press** "Bear In Mind" | **↓** | "Saved for later"; Grixxly and Hip-Hop go up | "Not sure yet? Save it." |
-| 1:25 | Close the Inspector, then swipe **up** on "So Alive" | **↑** | NOSAM's page with **Invest Auds**, 10 to spend | "I get 10 Auds a month to back artists I believe in." |
+| 1:25 | Close the Inspector, then swipe **up** on "So Alive" | **↑** | NOSAM's growth graph, with Maya marked where they got in; **Invest Auds**, 10 to spend | "NOSAM is taking off, and Maya's already doubled their Auds. I get 10 a month to back artists." |
 | 1:30 | **Invest 5**, then **Back** | Click | "Invested 5 Auds in NOSAM" | "Half of it on NOSAM. If they grow, so do my Auds." |
 | 1:40 | Swipe **right** on "So Alive" | **→** | "Added to Audora Demo" | "And their song goes in the playlist." |
 | 1:45 | Tap **Friends** | Click | Six friends with their banners and Auds, sorted by match. Maya is top, about 40% | "These percentages come from my swipes, live." |
@@ -45,7 +45,7 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 | 2:45 | Scroll to the banners, **Buy** "Paper Lanterns" (12 Auds), then scroll to the top | Click | The banner on the profile; net worth 11, all-time 23 | "I spend Auds on art made by artists, and that supports them." |
 | 3:00 | Stop | | | "Audora: find them first." |
 
-If there's time, refresh the YouTube tab to show all three songs, or open **Dex** under Friends: the friend whose investments went badly.
+If there's time, refresh the YouTube tab to show all three songs, or open **Dex** under Friends: the friend whose investments went badly. Tap V3553L there to see Dex bought at the very top.
 
 ## Before the day
 

@@ -34,6 +34,14 @@
           "staked": 50,
           "entryListeners": 600
         }
+      ],
+      "history": [
+        1000,
+        1400,
+        2100,
+        2300,
+        2700,
+        3100
       ]
     },
     {
@@ -70,6 +78,14 @@
           "staked": 50,
           "entryListeners": 600
         }
+      ],
+      "history": [
+        150000,
+        300000,
+        480000,
+        260000,
+        90000,
+        52000
       ]
     },
     {
@@ -106,6 +122,14 @@
           "staked": 50,
           "entryListeners": 600
         }
+      ],
+      "history": [
+        3000,
+        3600,
+        4300,
+        5000,
+        6000,
+        6900
       ]
     },
     {
@@ -142,6 +166,14 @@
           "staked": 50,
           "entryListeners": 600
         }
+      ],
+      "history": [
+        124000,
+        127000,
+        125000,
+        129000,
+        128000,
+        130000
       ]
     },
     {
@@ -178,6 +210,14 @@
           "staked": 50,
           "entryListeners": 600
         }
+      ],
+      "history": [
+        900,
+        1100,
+        1500,
+        2000,
+        2100,
+        2500
       ]
     },
     {
@@ -214,6 +254,14 @@
           "staked": 50,
           "entryListeners": 600
         }
+      ],
+      "history": [
+        60000,
+        140000,
+        265000,
+        150000,
+        60000,
+        31000
       ]
     },
     {
@@ -250,6 +298,14 @@
           "staked": 50,
           "entryListeners": 600
         }
+      ],
+      "history": [
+        5000,
+        5600,
+        6100,
+        6900,
+        7300,
+        8100
       ]
     },
     {
@@ -286,6 +342,14 @@
           "staked": 50,
           "entryListeners": 600
         }
+      ],
+      "history": [
+        36000,
+        40000,
+        46000,
+        50000,
+        54000,
+        58000
       ]
     }
   ],
@@ -478,7 +542,7 @@
           {
             "artistId": "a-z87gz",
             "amount": 10,
-            "listeners": 2100
+            "month": -4
           }
         ]
       }
@@ -509,7 +573,7 @@
           {
             "artistId": "a-aAX9O6A",
             "amount": 8,
-            "listeners": 6000
+            "month": -2
           }
         ]
       }
@@ -541,7 +605,7 @@
           {
             "artistId": "a-LjvkM",
             "amount": 12,
-            "listeners": 40000
+            "month": -5
           }
         ]
       }
@@ -572,7 +636,7 @@
           {
             "artistId": "a-JbgW2",
             "amount": 5,
-            "listeners": 2000
+            "month": -3
           }
         ]
       }
@@ -603,7 +667,7 @@
           {
             "artistId": "a-g4vaPp9",
             "amount": 6,
-            "listeners": 52000
+            "month": -1
           }
         ]
       }
@@ -631,12 +695,12 @@
           {
             "artistId": "a-xdJY2",
             "amount": 30,
-            "listeners": 265000
+            "month": -4
           },
           {
             "artistId": "a-g4vaPp9",
-            "amount": 12,
-            "listeners": 480000
+            "amount": 10,
+            "month": -3
           }
         ]
       }

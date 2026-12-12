@@ -38,16 +38,16 @@ export default function App() {
   return (
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:flex-row-reverse">
       <main className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div key={artistId ?? tab} className="min-h-0 flex-1 overflow-y-auto">
           <Suspense fallback={<Loading />}>
             {artistId ? (
               <ArtistProfile artistId={artistId} onBack={() => setArtistId(null)} />
             ) : tab === 'discover' ? (
               <Discover onArtist={setArtistId} />
             ) : tab === 'friends' ? (
-              <Friends openId={friendId} onOpen={setFriendId} onSwipe={() => setTab('discover')} />
+              <Friends openId={friendId} onOpen={setFriendId} onSwipe={() => setTab('discover')} onArtist={setArtistId} />
             ) : (
-              <Profile />
+              <Profile onArtist={setArtistId} />
             )}
           </Suspense>
         </div>

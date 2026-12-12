@@ -5,7 +5,15 @@ import type { Friend } from '../types'
 import Avatar from './Avatar'
 import { Investments, NetWorthStats } from './Holdings'
 
-export default function FriendProfile({ friend, match, onBack, onSwipe }: { friend: Friend; match: number | null; onBack: () => void; onSwipe: () => void }) {
+interface Props {
+  friend: Friend
+  match: number | null
+  onBack: () => void
+  onSwipe: () => void
+  onArtist: (id: string) => void
+}
+
+export default function FriendProfile({ friend, match, onBack, onSwipe, onArtist }: Props) {
   const skipped = useWallet((s) => s.skipped)
   const banners = getBanners()
   const equipped = banners.find((b) => b.id === friend.wallet.banner)
@@ -30,7 +38,7 @@ export default function FriendProfile({ friend, match, onBack, onSwipe }: { frie
         <h2 className="font-semibold">{friend.name}'s Auds</h2>
         <NetWorthStats holding={friend.wallet} skipped={skipped} />
         {friend.wallet.lots.length === 0 && <p className="text-sm text-white/50">No investments yet.</p>}
-        <Investments lots={friend.wallet.lots} skipped={skipped} />
+        <Investments lots={friend.wallet.lots} skipped={skipped} onArtist={onArtist} />
       </section>
 
       <section className="space-y-2">

@@ -35,14 +35,26 @@ FRIENDS = [
     ("f-dex", "Dex", "#fb7185", {"Alternative": 6, "Electronic": 1}, {"Defiant": 6}),
 ]
 
-# (balance, spent, banners owned, banner shown, [(artist index, Auds in, listeners when invested)])
+# Listeners for the six months before the first visit, oldest first, in the same order as LISTENERS.
+HISTORY = [
+    [1000, 1400, 2100, 2300, 2700, 3100],
+    [150000, 300000, 480000, 260000, 90000, 52000],
+    [3000, 3600, 4300, 5000, 6000, 6900],
+    [124000, 127000, 125000, 129000, 128000, 130000],
+    [900, 1100, 1500, 2000, 2100, 2500],
+    [60000, 140000, 265000, 150000, 60000, 31000],
+    [5000, 5600, 6100, 6900, 7300, 8100],
+    [36000, 40000, 46000, 50000, 54000, 58000],
+]
+
+# (balance, spent, banners owned, banner shown, [(artist index, Auds in, month invested: -1 is last month)])
 WALLETS = {
-    "f-maya": (6, 20, ["b-moss"], "b-moss", [(0, 10, 2100)]),
-    "f-jordan": (14, 12, ["b-lanterns"], "b-lanterns", [(2, 8, 6000)]),
-    "f-priya": (2, 55, ["b-orbit", "b-moss"], "b-orbit", [(7, 12, 40000)]),
-    "f-theo": (20, 8, ["b-tide"], "b-tide", [(4, 5, 2000)]),
-    "f-sam": (9, 0, [], None, [(1, 6, 52000)]),
-    "f-dex": (0.3, 0, [], None, [(5, 30, 265000), (1, 12, 480000)]),
+    "f-maya": (6, 20, ["b-moss"], "b-moss", [(0, 10, -4)]),
+    "f-jordan": (14, 12, ["b-lanterns"], "b-lanterns", [(2, 8, -2)]),
+    "f-priya": (2, 55, ["b-orbit", "b-moss"], "b-orbit", [(7, 12, -5)]),
+    "f-theo": (20, 8, ["b-tide"], "b-tide", [(4, 5, -3)]),
+    "f-sam": (9, 0, [], None, [(1, 6, -1)]),
+    "f-dex": (0.3, 0, [], None, [(5, 30, -4), (1, 10, -3)]),
 }
 
 
@@ -52,7 +64,7 @@ def friend(spec, artists, tracks):
     best = max(tracks, key=lambda t: genre.get(t["genre"], 0) + mood.get(t["mood"], 0))
     balance, spent, owned, banner, lots = WALLETS[friend_id]
     wallet = {"balance": balance, "spent": spent, "owned": owned, "banner": banner,
-              "lots": [{"artistId": artists[i]["id"], "amount": amount, "listeners": n} for i, amount, n in lots]}
+              "lots": [{"artistId": artists[i]["id"], "amount": amount, "month": month} for i, amount, month in lots]}
     return {"id": friend_id, "name": name, "color": color, "taste": {"genre": genre, "mood": mood}, "nowPlaying": best["id"], "wallet": wallet}
 
 
@@ -210,6 +222,7 @@ def main():
     artists, tracks, skipped = pick_artists()
     for i, artist in enumerate(artists):
         artist["monthlyListeners"] = LISTENERS[i]
+        artist["history"] = HISTORY[i]
         artist["backers"] = [{"name": n, "staked": s, "entryListeners": e} for n, s, e in BACKERS]
     tracks = feed_order(artists, tracks)
     a1, a3, a5 = artists[0], artists[2], artists[4]
