@@ -115,7 +115,7 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
         <button aria-label="Like" className={`${round} text-accent`} onClick={() => card.current?.fling('like')}><Heart /></button>
       </div>
       {!started && (
-        <button onClick={() => playPreview(track)} className="fixed inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-ink/95">
+        <button onClick={() => playPreview(track)} className="no-hover fixed inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-ink/95">
           <img src="/icons/mark.png" alt="" className="h-28 w-28" />
           <span className="text-brand text-4xl font-black">{brand.name}</span>
           <span className="text-white/60">{brand.tagline}</span>

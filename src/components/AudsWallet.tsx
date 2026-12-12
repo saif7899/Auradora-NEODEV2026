@@ -11,7 +11,7 @@ export default function AudsWallet({ onArtist }: { onArtist: (id: string) => voi
     <section className="space-y-2">
       <h2 className="font-semibold">Your Auds</h2>
       <NetWorthStats holding={wallet} skipped={wallet.skipped} />
-      {wallet.lots.length === 0 && <p className="text-sm text-white/50">Swipe up on a song to invest in its artist.</p>}
+      {wallet.lots.length === 0 && <p className="text-sm text-white/65">Swipe up on a song to invest in its artist.</p>}
       <Investments lots={wallet.lots} skipped={wallet.skipped} onArtist={onArtist} onCashOut={(id) => showToast({ text: `${formatAuds(cashOut(id))} Auds back from ${getArtist(id).name}` })} />
       <button
         onClick={() => { skipMonth(); showToast({ text: 'A month later…', detail: `+${MONTHLY_AUDS} Auds, and listeners have moved.` }) }}

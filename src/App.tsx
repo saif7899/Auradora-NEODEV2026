@@ -59,7 +59,7 @@ export default function App() {
           <button
             key={id}
             onClick={() => { setTab(id); setArtistId(null); setFriendId(null) }}
-            className={`flex flex-col items-center gap-1 px-3 py-2 text-xs lg:flex-row lg:gap-3 lg:rounded-lg lg:text-sm ${tab === id ? 'text-accent lg:bg-white/5' : 'text-white/50'}`}
+            className={`flex flex-col items-center gap-1 px-3 py-2 text-xs lg:flex-row lg:gap-3 lg:rounded-lg lg:text-sm ${tab === id ? 'text-accent lg:bg-white/5' : 'text-white/65'}`}
           >
             <Icon size={22} />
             {label}

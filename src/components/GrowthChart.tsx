@@ -51,11 +51,11 @@ export default function GrowthChart({ artistId }: { artistId: string }) {
         {[0, max / 2, max].map((v) => (
           <g key={v}>
             <line x1={LEFT} x2={W - RIGHT} y1={y(v)} y2={y(v)} stroke="#ffffff" strokeOpacity="0.08" />
-            <text x={LEFT - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#ffffff80">{compact.format(v)}</text>
+            <text x={LEFT - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#ffffffa6">{compact.format(v)}</text>
           </g>
         ))}
-        <text x={LEFT} y={H - 4} fontSize="9" fill="#ffffff80">{when(months[0])}</text>
-        <text x={W - RIGHT} y={H - 4} textAnchor="end" fontSize="9" fill="#ffffff80">Now</text>
+        <text x={LEFT} y={H - 4} fontSize="9" fill="#ffffffa6">{when(months[0])}</text>
+        <text x={W - RIGHT} y={H - 4} textAnchor="end" fontSize="9" fill="#ffffffa6">Now</text>
         {hover !== null && <line x1={x(shown)} x2={x(shown)} y1={TOP} y2={H - BOTTOM} stroke="#ffffff" strokeOpacity="0.3" />}
         <polyline points={values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke="#12c2f9" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         <circle cx={x(shown)} cy={y(values[shown])} r="4" fill="#12c2f9" stroke="#17171b" strokeWidth="2" />
@@ -72,7 +72,7 @@ export default function GrowthChart({ artistId }: { artistId: string }) {
           )
         })}
       </svg>
-      <details className="text-xs text-white/50">
+      <details className="text-xs text-white/65">
         <summary className="cursor-pointer">Show numbers</summary>
         <table className="mt-1 w-full">
           <tbody>
@@ -82,7 +82,7 @@ export default function GrowthChart({ artistId }: { artistId: string }) {
           </tbody>
         </table>
       </details>
-      <p className="text-[10px] text-white/30">Demo data: listener numbers are simulated.</p>
+      <p className="text-[10px] text-white/60">Demo data: listener numbers are simulated.</p>
     </figure>
   )
 }

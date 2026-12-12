@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { addSong } from '../integrations'
 import { videoIdFrom } from '../integrations/youtube'
 import { useConnections } from '../store/connections'
@@ -9,6 +9,10 @@ export default function VideoPicker() {
   const song = useConnections((s) => s.failed.find((f) => f.trackId === s.picking))
   const [link, setLink] = useState('')
   const [error, setError] = useState('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    if (song && !dialog.current?.open) dialog.current?.showModal()
+  }, [song])
   if (!song) return null
 
   const close = () => {
@@ -29,17 +33,23 @@ export default function VideoPicker() {
   const query = encodeURIComponent(`${song.title} ${song.artist}`)
 
   return (
-    <div role="dialog" aria-label="Choose a video" className="fixed inset-0 z-30 flex items-end justify-center bg-black/70 lg:items-center">
-      <div className="max-h-[85%] w-full max-w-md space-y-3 overflow-y-auto rounded-t-3xl bg-panel p-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:rounded-3xl">
+    <dialog
+      ref={dialog}
+      role="dialog"
+      aria-label="Choose a video"
+      onCancel={(e) => { e.preventDefault(); close() }}
+      className="mb-0 mt-auto max-h-[85%] w-full max-w-md overflow-y-auto rounded-t-3xl bg-panel p-0 text-white backdrop:bg-black/70 lg:my-auto lg:rounded-3xl"
+    >
+      <div className="space-y-3 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <h2 className="font-semibold">Which one is it?</h2>
-            <p className="truncate text-sm text-white/50">{song.title} · {song.artist}</p>
+            <p className="truncate text-sm text-white/65">{song.title} · {song.artist}</p>
           </div>
           <button onClick={close} aria-label="Close" className="p-1"><X size={20} /></button>
         </div>
 
-        {song.candidates?.length === 0 && <p className="text-sm text-white/50">YouTube's search found nothing for this one.</p>}
+        {song.candidates?.length === 0 && <p className="text-sm text-white/65">YouTube's search found nothing for this one.</p>}
         {song.candidates?.map((v) => (
           <div key={v.id} className="flex items-center gap-3 rounded-xl bg-white/5 p-2">
             <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" aria-label={`Watch ${v.title}`} className="shrink-0">
@@ -47,13 +57,13 @@ export default function VideoPicker() {
             </a>
             <div className="min-w-0 flex-1">
               <div className="line-clamp-2 text-sm">{v.title}</div>
-              <div className="truncate text-xs text-white/50">{v.channel}</div>
+              <div className="truncate text-xs text-white/65">{v.channel}</div>
             </div>
             <button onClick={() => add(v.id, v.title)} className="bg-brand shrink-0 rounded-full px-3 py-1 text-sm font-medium text-black">Add</button>
           </div>
         ))}
 
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-white/65">
           Not here? <a href={`https://www.youtube.com/results?search_query=${query}`} target="_blank" rel="noreferrer" className="text-accent underline">Find it on YouTube</a> and paste the link.
         </p>
         <form onSubmit={paste} className="flex gap-2">
@@ -62,6 +72,6 @@ export default function VideoPicker() {
         </form>
         {error && <p className="text-xs text-rose-400">{error}</p>}
       </div>
-    </div>
+    </dialog>
   )
 }

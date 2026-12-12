@@ -13,7 +13,7 @@ export default function BannerShop() {
   return (
     <section className="space-y-2">
       <h2 className="font-semibold">Banners by artists</h2>
-      <p className="text-xs text-white/50">Buying one supports the artist who made it. Demo: these artists are made up and no money moves.</p>
+      <p className="text-xs text-white/65">Buying one supports the artist who made it. Demo: these artists are made up and no money moves.</p>
       {getBanners().map((b) => {
         const has = owned.includes(b.id)
         const short = b.price - balance
@@ -23,7 +23,7 @@ export default function BannerShop() {
             <div className="flex items-center gap-3 p-3">
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{b.title}</div>
-                <div className="truncate text-xs text-white/50">by {b.artist}</div>
+                <div className="truncate text-xs text-white/65">by {b.artist}</div>
               </div>
               {has ? (
                 <button onClick={() => equipBanner(equipped === b.id ? null : b.id)} className="shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-sm">

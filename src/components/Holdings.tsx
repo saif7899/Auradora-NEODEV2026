@@ -7,9 +7,9 @@ export function NetWorthStats({ holding, skipped }: { holding: Holding; skipped:
   const { now, allTime } = netWorth(holding, skipped)
   const stat = (label: string, value: number, hint: string) => (
     <div className="rounded-2xl bg-panel p-3">
-      <div className="text-[10px] uppercase text-white/40">{label}</div>
-      <div className="text-brand w-fit text-2xl font-black">{formatAuds(value)} Auds</div>
-      <div className="text-xs text-white/40">{hint}</div>
+      <div className="text-xs text-white/65">{label}</div>
+      <div className="text-2xl font-black">{formatAuds(value)} <span className="text-base font-bold text-accent">Auds</span></div>
+      <div className="text-xs text-white/60">{hint}</div>
     </div>
   )
   return (
@@ -48,7 +48,7 @@ export function Investments({ lots, skipped, onArtist, onCashOut }: Props) {
         <button onClick={() => onArtist(id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium">{getArtist(id).name}</div>
-            <div className="text-xs text-white/50">{formatAuds(put)} in, worth {formatAuds(worth)} <Change percent={change(mine, skipped)!} /></div>
+            <div className="text-xs text-white/65">{formatAuds(put)} in, worth {formatAuds(worth)} <Change percent={change(mine, skipped)!} /></div>
           </div>
           <Sparkline artistId={id} month={mine[0].month ?? 0} skipped={skipped} />
         </button>

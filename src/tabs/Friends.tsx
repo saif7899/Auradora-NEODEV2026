@@ -43,7 +43,7 @@ export default function Friends({ openId, onOpen, onSwipe, onArtist }: Props) {
   return (
     <div className="mx-auto max-w-md space-y-3 p-4">
       <h1 className="text-2xl font-bold">Friends</h1>
-      {friends[0]?.match === null && <p className="text-sm text-white/50">Swipe a few songs to see your taste match.</p>}
+      {friends[0]?.match === null && <p className="text-sm text-white/65">Swipe a few songs to see your taste match.</p>}
       {friends.map(({ friend, match }) => {
         const track = getTrack(friend.nowPlaying)
         if (!track) return null
@@ -56,23 +56,22 @@ export default function Friends({ openId, onOpen, onSwipe, onArtist }: Props) {
             <button onClick={() => onOpen(friend.id)} aria-label={`${friend.name}'s profile`} className="flex w-full items-center gap-3 text-left">
               <Avatar friend={friend} className="h-10 w-10" />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center font-semibold">{friend.name}<ChevronRight size={16} className="text-white/40" /></div>
-                <div className="truncate text-xs text-white/50">
+                <div className="flex items-center font-semibold">{friend.name}<ChevronRight size={16} className="text-white/60" /></div>
+                <div className="truncate text-xs text-white/65">
                   {formatAuds(netWorth(friend.wallet, skipped).now)} Auds
                   {percent !== null && <> · <Change percent={percent} /> invested</>}
                 </div>
               </div>
               <div className="text-right">
                 <div className="text-lg font-bold text-accent">{match === null ? '—' : `${match}%`}</div>
-                <div className="text-[10px] uppercase text-white/40">match</div>
+                <div className="text-xs text-white/65">match</div>
               </div>
             </button>
             <div className="flex items-center gap-3">
               <img src={track.artworkUrl} alt="" className="h-14 w-14 rounded-lg object-cover" />
               <div className="min-w-0 flex-1">
-                <div className="text-[10px] uppercase text-white/40">Now playing</div>
                 <div className="truncate text-sm font-medium">{track.title}</div>
-                <div className="truncate text-xs text-white/50">{getArtist(track.artistId).name}</div>
+                <div className="truncate text-xs text-white/65">{getArtist(track.artistId).name} · playing now</div>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">

@@ -16,7 +16,7 @@ export default function MiniPlayer() {
         <img src={track.artworkUrl} alt="" className="h-10 w-10 rounded object-cover" />
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-medium">{track.title}</div>
-          <div className="truncate text-xs text-white/50">{getArtist(track.artistId).name}</div>
+          <div className="truncate text-xs text-white/65">{getArtist(track.artistId).name}</div>
         </div>
         <span className={`rounded-full px-2 py-0.5 text-[10px] uppercase ${mode === 'full' ? 'bg-brand text-black' : 'bg-white/10'}`}>
           {mode === 'full' ? 'Full' : 'Preview'}

@@ -37,17 +37,17 @@ export default function FriendProfile({ friend, match, onBack, onSwipe, onArtist
       <section className="space-y-2">
         <h2 className="font-semibold">{friend.name}'s Auds</h2>
         <NetWorthStats holding={friend.wallet} skipped={skipped} />
-        {friend.wallet.lots.length === 0 && <p className="text-sm text-white/50">No investments yet.</p>}
+        {friend.wallet.lots.length === 0 && <p className="text-sm text-white/65">No investments yet.</p>}
         <Investments lots={friend.wallet.lots} skipped={skipped} onArtist={onArtist} />
       </section>
 
       <section className="space-y-2">
         <h2 className="font-semibold">Banners</h2>
-        {owned.length === 0 && <p className="text-sm text-white/50">None. {friend.name} hasn't bought any.</p>}
+        {owned.length === 0 && <p className="text-sm text-white/65">None. {friend.name} hasn't bought any.</p>}
         {owned.map((b) => (
           <div key={b.id} className="overflow-hidden rounded-2xl bg-panel">
             <img src={b.image} alt="" className="h-16 w-full object-cover" />
-            <div className="px-3 py-2 text-sm">{b.title} <span className="text-white/50">by {b.artist}</span></div>
+            <div className="px-3 py-2 text-sm">{b.title} <span className="text-white/65">by {b.artist}</span></div>
           </div>
         ))}
       </section>
@@ -56,9 +56,8 @@ export default function FriendProfile({ friend, match, onBack, onSwipe, onArtist
         <section className="flex items-center gap-3 rounded-2xl bg-panel p-3">
           <img src={track.artworkUrl} alt="" className="h-14 w-14 rounded-lg object-cover" />
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] uppercase text-white/40">Now playing</div>
             <div className="truncate text-sm font-medium">{track.title}</div>
-            <div className="truncate text-xs text-white/50">{getArtist(track.artistId).name}</div>
+            <div className="truncate text-xs text-white/65">{getArtist(track.artistId).name} · playing now</div>
           </div>
           <button onClick={onSwipe} className="bg-brand shrink-0 rounded-full px-3 py-1.5 text-sm font-medium text-black">Swipe their music</button>
         </section>

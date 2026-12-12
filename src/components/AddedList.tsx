@@ -23,12 +23,12 @@ export default function AddedList() {
           </button>
         </div>
       ))}
-      {added.length === 0 && failed.length === 0 && <p className="text-sm text-white/50">Swipe right on a song and it shows up here.</p>}
+      {added.length === 0 && failed.length === 0 && <p className="text-sm text-white/65">Swipe right on a song and it shows up here.</p>}
       {added.map((a) => (
         <div key={`${a.service}-${a.playlist.id}-${a.trackId}`} className="rounded-xl bg-panel p-3">
           <div className="truncate font-medium">{a.title}</div>
-          <div className="truncate text-xs text-white/50">{a.artist} · {a.playlist.name}{a.service === 'mock' && ' (demo)'}</div>
-          {a.matchedTitle && <div className="truncate text-xs text-white/40">Matched: {a.matchedTitle}</div>}
+          <div className="truncate text-xs text-white/65">{a.artist} · {a.playlist.name}{a.service === 'mock' && ' (demo)'}</div>
+          {a.matchedTitle && <div className="truncate text-xs text-white/60">Matched: {a.matchedTitle}</div>}
           {a.service === 'youtube' && (
             <a href={youtube.playlistUrl(a.playlist.id)} target="_blank" rel="noreferrer" className="text-xs text-accent underline">Open in YouTube</a>
           )}

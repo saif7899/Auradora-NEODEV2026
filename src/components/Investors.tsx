@@ -19,7 +19,7 @@ export default function Investors({ artistId }: { artistId: string }) {
           <Avatar friend={friend} className="h-9 w-9" />
           <div className="min-w-0 flex-1">
             <div className="font-medium">{friend.name}</div>
-            <div className="text-xs text-white/50">
+            <div className="text-xs text-white/65">
               {lots.map((l) => `${formatAuds(l.amount)} in at ${listenersAt(artistId, l.month).toLocaleString()} listeners`).join(', ')}
             </div>
           </div>

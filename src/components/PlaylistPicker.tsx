@@ -42,11 +42,15 @@ export default function PlaylistPicker() {
   return (
     <section className="space-y-2">
       <h2 className="font-semibold">Default playlist</h2>
-      <p className="text-xs text-white/50">
+      <p className="text-xs text-white/65">
         {chosen ? <>Swipe right adds to <b className="text-accent">{chosen.name}</b>.</> : 'Pick where right swipes go.'}
       </p>
-      {expired && <p className="text-sm text-white/50">Reconnect to see your playlists.</p>}
-      {!expired && !lists && !error && <p className="text-sm text-white/50">Loading…</p>}
+      {expired && <p className="text-sm text-white/65">Reconnect to see your playlists.</p>}
+      {!expired && !lists && !error && (
+        <div role="status" aria-label="Loading playlists" className="space-y-1">
+          {[0, 1, 2].map((i) => <div key={i} className="h-11 animate-pulse rounded-xl bg-panel" />)}
+        </div>
+      )}
       {error && (
         <p className="text-sm text-rose-400">{error} <button onClick={() => void load()} className="underline">Retry</button></p>
       )}
@@ -58,7 +62,7 @@ export default function PlaylistPicker() {
               {chosen?.id === p.id && <Check size={18} className="shrink-0 text-accent" />}
             </button>
           ))}
-          {lists.length === 0 && <p className="text-sm text-white/50">No playlists yet. Create one below.</p>}
+          {lists.length === 0 && <p className="text-sm text-white/65">No playlists yet. Create one below.</p>}
         </div>
       )}
       {!expired && (
