@@ -25,10 +25,10 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 
 | Time | Phone | Laptop | Screen shows | Say |
 |---|---|---|---|---|
-| 0:00 | Tap **Profile** (the music starts), and scroll to **Connect Services** | Click the same | Connect Services | "Music discovery, one swipe at a time. First, I connect the service I already use." |
+| 0:00 | Tap **Profile** (the music starts). **Connect Services** is at the top | Click the same | Connect Services | "Music discovery, one swipe at a time. First, I connect the service I already use." |
 | 0:10 | **Sign in** → pick the demo account | Click | "Signed in as …" | "My real YouTube account." |
 | 0:25 | Under Default playlist, type **Audora Demo** (add a number if that name is taken) → **+** → **Discover** | Click | "Swipe right adds to Audora Demo" | "A brand-new, empty playlist." |
-| 0:40 | Swipe **right** on "Eight In The Morning" | **→** | "Adding…", then "Added to Audora Demo" with a **Day-1 Scout: NOSAM** badge | "One swipe." |
+| 0:40 | Swipe **right** on "Eight In The Morning" | **→** | "Adding to Audora Demo" with **Undo** for 4 seconds, then "Added to Audora Demo" with a **Day-1 Scout: NOSAM** badge | "One swipe." |
 | 0:45 | Tap **Open in YouTube** on the message (it stays 8 seconds) | Click | The real playlist, with that song in it | "It's really there. And NOSAM is still small, so I'm a Day-1 Scout." |
 | 1:00 | Go back to Audora. Tap **Algorithm Inspector** | Click | Weights: Electronic, Excited and NOSAM are up | "Nothing hidden: this is why you see each song." |
 | 1:10 | Wait 3 seconds, then swipe **left** on "Relevant Future" | **←** | Energizing and Sudakra turn negative | "Not for me. It reacts immediately." |
@@ -40,9 +40,9 @@ Follow the gestures exactly: the card order and match numbers depend on them.
 | 1:55 | Scroll to **Priya** (near the bottom, about 2%). Tap 🔥, then **Swipe their music** | Click | "Swiping Priya's picks", "Wispy Whiskers" playing | "Priya and I have almost nothing in common. Let me hear what they like." |
 | 2:10 | Swipe **right** on "Wispy Whiskers", then **Exit** | **→**, click | "Added to Audora Demo"; back to the main feed | "Turns out I like it." |
 | 2:20 | Tap **Friends** | Click | **Priya is now first, about 45%** | "One swipe, and they're my closest match." |
-| 2:30 | Tap **Profile** and scroll to the top | Click | **Your Auds**: 10 now, 10 all-time, 5 in NOSAM. Recap below | "My taste as a card, and my stake in NOSAM." |
+| 2:30 | Tap **Profile** and scroll to **Your Auds** | Click | **Your Auds**: 10 now, 10 all-time, 5 in NOSAM. Recap below | "My taste as a card, and my stake in NOSAM." |
 | 2:35 | Tap **Demo: skip a month** | Click | NOSAM "5 in, worth 8, +60%"; net worth 23 | "Fast-forward a month: NOSAM grew 60%, and so did my stake." |
-| 2:45 | Scroll to the banners, **Buy** "Paper Lanterns" (12 Auds), then scroll to the top | Click | The banner on the profile; net worth 11, all-time 23 | "I spend Auds on art made by artists, and that supports them." |
+| 2:45 | Scroll to the banners at the bottom, **Buy** "Paper Lanterns" (12 Auds), then scroll to the top | Click | The banner on the profile (scroll to Your Auds: net worth 11, all-time 23) | "I spend Auds on art made by artists, and that supports them." |
 | 3:00 | Stop | | | "Audora: find them first." |
 
 If there's time, refresh the YouTube tab to show all three songs, or open **Dex** under Friends: the friend whose investments went badly. Tap N.F.G. there to see Dex bought at the very top.
@@ -70,5 +70,6 @@ If there's time, refresh the YouTube tab to show all three songs, or open **Dex*
 
 ## Don't do these on stage
 
+- Don't tap **Undo** after a swipe: it takes the swipe back, and a right swipe then never reaches the playlist.
 - Songs play in full from Audius. Tapping the card or the middle button pauses and resumes. If a stream hasn't started after 5 seconds, the app switches to the 30-second preview by itself.
 - Don't tap **Demo: skip a month** before 2:35: the listener numbers and Auds would differ from the script.

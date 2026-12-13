@@ -5,11 +5,13 @@ import { play, playOrPause, preload } from '../audio'
 import Inspector from '../components/Inspector'
 import Logo from '../components/Logo'
 import SwipeCard, { type CardHandle } from '../components/SwipeCard'
-import { addSong } from '../integrations'
+import { activeId, addSong } from '../integrations'
+import { useConnections } from '../store/connections'
 import { useLibrary } from '../store/library'
 import { usePlayer } from '../store/player'
 import { useTaste } from '../store/taste'
-import { showToast } from '../store/toast'
+import { dismissToast } from '../store/toast'
+import { commitPending, offerUndo } from '../store/undo'
 import type { Reaction } from '../types'
 
 const MORE_AT = 4
@@ -18,7 +20,6 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
   const { feed, friendFeed, inspectorOn, react, restart, closeFriendFeed, toggleInspector } = useTaste()
   const ids = friendFeed?.ids ?? feed
   const friend = getFriend(friendFeed?.friendId ?? '')
-  const save = useLibrary((s) => s.save)
   const card = useRef<CardHandle>(null)
   const playing = usePlayer((s) => s.isPlaying && s.trackId === ids[0])
   const shownAt = useRef(Date.now())
@@ -47,13 +48,26 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
 
   const onReact = (kind: Reaction) => {
     if (!track) return
-    if (kind === 'save') {
-      save(track.id)
-      showToast({ text: 'Saved for later' })
-    }
-    if (kind === 'like') void addSong({ id: track.id, title: track.title, artist: getArtist(track.artistId).name })
+    const { feed, friendFeed, genre, mood, artist } = useTaste.getState()
+    const wasSaved = useLibrary.getState().saved.includes(track.id)
+    if (kind === 'save') useLibrary.getState().save(track.id)
     react(track, kind, Date.now() - shownAt.current < 3000)
     playHead()
+
+    const song = { id: track.id, title: track.title, artist: getArtist(track.artistId).name }
+    const playlist = useConnections.getState().defaults[activeId()]
+    dismissToast()
+    offerUndo({
+      label: kind === 'save' ? 'Saved for later' : kind === 'dislike' ? 'Skipped' : playlist ? `Adding to ${playlist.name}` : 'Liked',
+      commit: kind === 'like' ? () => void addSong(song) : undefined,
+      undo: () => {
+        // Songs that loaded since the swipe stay at the end of the feed.
+        const loaded = useTaste.getState().feed.filter((id) => !feed.includes(id))
+        useTaste.setState({ feed: [...feed, ...loaded], friendFeed, genre, mood, artist })
+        if (!wasSaved) useLibrary.getState().remove(track.id)
+        play(track)
+      },
+    })
   }
 
   const playHead = () => {
@@ -63,6 +77,7 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
   }
 
   const leaveFriend = () => {
+    commitPending() // undoing afterwards would reopen the friend's feed
     closeFriendFeed()
     playHead()
   }
@@ -72,6 +87,8 @@ export default function Discover({ onArtist }: { onArtist: (id: string) => void 
     const onKey = (e: KeyboardEvent) => {
       // Keys belong to an open dialog, not to the card behind it.
       if (e.repeat || document.querySelector('[role=dialog]')) return
+      // Enter on a focused button or tab presses it.
+      if (e.key === 'Enter' && e.target instanceof Element && e.target.closest('button, a, input, summary')) return
       if (e.key === 'ArrowRight') card.current?.fling('like')
       else if (e.key === 'ArrowLeft') card.current?.fling('dislike')
       else if (e.key === 'ArrowUp') onArtist(track.artistId)
